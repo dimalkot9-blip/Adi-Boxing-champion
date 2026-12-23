@@ -370,7 +370,7 @@ html,body{height:100%;overscroll-behavior:none}
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const names=['Fais Telur','Lutfi Ayam','Suja Boy','Aji Pasaman','Adi Preman','Wak Ipul','Trisnok','Zuhri Hohok','Wak Ilham','Aris Sirigar','Bro Tom','Bro Rian','Ridwan Rektor','Bowo Sawit','Jokowi Oslo','Khabib Nurmagomedov','Ayam Pop','Jagad Garut','Pebritok'];
-const state={mode:'normal',rounds:3,duration:60,difficulty:'normal',corner:'blue',venue:'Rodok Arena',player:names[0],opponent:names[1],gpPlayer:names[0],redShort:'Merah',blueShort:'Biru',gp:[],gpRound:0,gpIndex:0,gpWinners:[],gpCurrent:null,gpMode:false,round:1,time:60,redHp:100,blueHp:100,redScore:0,blueScore:0,scene:null,renderer:null,clockId:null,aiId:null,move:{x:0,y:0},knockdown:false,finishing:false,guarding:false,lastAction:0,redStamina:100,blueStamina:100,combo:0,lastComboAt:0,paused:false,career:null};
+const state={mode:'normal',rounds:3,duration:60,difficulty:'normal',corner:'blue',venue:'Rodok Arena',player:names[0],opponent:names[1],gpPlayer:names[0],redShort:'Merah',blueShort:'Biru',gp:[],gpRound:0,gpIndex:0,gpWinners:[],gpCurrent:null,gpMode:false,round:1,time:60,redHp:100,blueHp:100,redScore:0,blueScore:0,scene:null,renderer:null,clockId:null,aiId:null,move:{x:0,y:0},knockdown:false,finishing:false,guarding:false,lastAction:0,redStamina:100,blueStamina:100,combo:0,lastComboAt:0,paused:false,roundBreak:false,playerVelocity:{x:0,z:0},career:null};
 window.state=state;
 function loadCareer(){try{return JSON.parse(localStorage.getItem('rodokCareer')||'null')||{wins:0,losses:0,kos:0,coins:0,fights:0,streak:0,bestStreak:0}}catch(e){return {wins:0,losses:0,kos:0,coins:0,fights:0,streak:0,bestStreak:0}}}state.career=loadCareer();
 const progressDefaults={fighters:{},owned:['basic-gloves'],equipped:'basic-gloves',winsToday:0,missionDay:new Date().toDateString(),achievements:[]};
@@ -413,11 +413,27 @@ window.setShort=(side,n)=>{state[side+'Short']=n;notify('Warna celana '+side+': 
 document.querySelectorAll('[data-rounds]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-rounds]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');state.rounds=Number(b.dataset.rounds)});document.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-duration]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');state.duration=+b.dataset.duration});document.querySelectorAll('[data-difficulty]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-difficulty]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');state.difficulty=b.dataset.difficulty});document.querySelectorAll('[data-corner]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-corner]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');state.corner=b.dataset.corner});
 document.querySelectorAll('.choices').forEach(group=>group.querySelectorAll('.choice').forEach(b=>{if(!b.dataset.rounds)b.addEventListener('click',()=>{group.querySelectorAll('.choice').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')})}));
 window.startFight=()=>{state.gpMode=false;state.round=1;state.time=state.duration;document.getElementById('resultOverlay').classList.remove('show');state.redHp=state.blueHp=100;state.redScore=state.blueScore=0;state.redStamina=state.blueStamina=100;state.combo=0;state.lastComboAt=0;state.paused=false;state.finishing=false;state.knockdown=false;document.getElementById('hudRed').textContent=state.corner==='red'?state.player:state.opponent;document.getElementById('hudBlue').textContent=state.corner==='blue'?state.player:state.opponent;document.getElementById('redHealth').style.width=document.getElementById('blueHealth').style.width='100%';paintStamina();document.getElementById('scoreLine').textContent='0 - 0';document.getElementById('roundLabel').textContent='RONDE 1';show('fightScreen');startClock();startAI();notify('Petarung masuk ring · Ronde 1 dimulai');commentate('Selamat datang di Rodok Boxing Champions. Di sudut merah '+document.getElementById('hudRed').textContent+', di sudut biru '+document.getElementById('hudBlue').textContent+'. Ronde pertama dimulai!')};
-function startClock(){clearInterval(state.clockId);const paint=()=>document.getElementById('clock').textContent=Math.floor(state.time/60)+':'+String(state.time%60).padStart(2,'0');paint();state.clockId=setInterval(()=>{if(state.finishing||state.knockdown||state.paused)return;recoverStamina();if(state.time>0){state.time--;paint();return}clearInterval(state.clockId);if(state.round<state.rounds){state.round++;state.time=state.duration;document.getElementById('roundLabel').textContent='RONDE '+state.round;paint();notify('Ronde '+state.round+' dimulai');commentate('Ronde '+state.round+' dimulai!');startClock()}else finishByPoints()},1000)}
+function startClock(){clearInterval(state.clockId);const paint=()=>document.getElementById('clock').textContent=Math.floor(state.time/60)+':'+String(state.time%60).padStart(2,'0');paint();state.clockId=setInterval(()=>{if(state.finishing||state.knockdown||state.paused||state.roundBreak)return;recoverStamina();if(state.time>0){state.time--;paint();return}clearInterval(state.clockId);if(state.round<state.rounds){
+ state.roundBreak=true;state.move={x:0,y:0};state.playerVelocity={x:0,z:0};
+ const red=state.fighters?.red,blue=state.fighters?.blue;
+ if(red&&blue){red.resting=true;blue.resting=true;red.root.position.x=-4.05;red.root.position.z=0;blue.root.position.x=4.05;blue.root.position.z=0;red.root.position.y=0;blue.root.position.y=0}
+ document.getElementById('fightStatus').textContent='ISTIRAHAT SUDUT · JEDA RONDE';
+ notify('Ronde selesai · petinju kembali ke sudut');
+ commentate('Akhir ronde. Kedua petinju beristirahat di sudut masing-masing.');
+ setTimeout(()=>{
+  if(!document.getElementById('fightScreen').classList.contains('active')||state.finishing)return;
+  state.round++;state.time=state.duration;state.roundBreak=false;
+  if(red)red.resting=false;if(blue)blue.resting=false;
+  if(red)red.root.position.x=-2.15;if(blue)blue.root.position.x=2.15;
+  document.getElementById('roundLabel').textContent='RONDE '+state.round;
+  document.getElementById('fightStatus').textContent='RONDE '+state.round+' · MULAI!';
+  paint();commentate('Petinju kembali ke tengah ring. Ronde '+state.round+' dimulai!');startClock();
+ },3500);
+ }else finishByPoints()},1000)}
 function paintStamina(){const r=document.getElementById('redStamina'),b=document.getElementById('blueStamina');if(r)r.style.width=state.redStamina+'%';if(b)b.style.width=state.blueStamina+'%'}
 function recoverStamina(){state.redStamina=Math.min(100,state.redStamina+.55);state.blueStamina=Math.min(100,state.blueStamina+.55);paintStamina()}
-function animateAction(f,kind){if(!f)return;f.action=kind;f.actionTime=performance.now();f.actionDuration=kind==='KICK'?1.05:((kind==='KNEE'||kind==='ELBOW')?.78:.62);f.swing=1;f.impact=0}
-function startAI(){clearInterval(state.aiId);state.aiId=setInterval(()=>{if(!document.getElementById('fightScreen').classList.contains('active')||state.finishing||state.knockdown||state.paused)return;const aiSide=state.corner==='red'?'blue':'red',playerSide=state.corner;const ai=state.fighters?.[aiSide],player=state.fighters?.[playerSide];if(!ai||!player)return;const dx=player.root.position.x-ai.root.position.x,dz=player.root.position.z-ai.root.position.z,dist=Math.hypot(dx,dz);const retreat=dist<2.15&&Math.random()<.38,sideStep=Math.sin(performance.now()*.0017+(ai.side==='red'?0:2))*.11;if(dist>3.05){ai.root.position.x+=Math.sign(dx)*Math.min(.24,Math.abs(dx)*.105);ai.root.position.z+=Math.sign(dz)*Math.min(.17,Math.abs(dz)*.1)}else if(retreat){ai.root.position.x-=Math.sign(dx)*.18;ai.root.position.z-=Math.sign(dz)*.06}else{ai.root.position.z+=sideStep}const chance=state.difficulty==='hard'?.78:state.difficulty==='easy'?.32:.54;if(dist<4.15&&Math.random()<chance){const moves=['JAB','CROSS','HOOK','UPPER','KICK','KNEE','ELBOW'];const move=moves[Math.floor(Math.random()*moves.length)];animateAction(ai,move);document.getElementById('fightStatus').textContent=state.opponent+' · '+move;const dodging=Math.hypot(state.move.x,state.move.y)>.35;if(state.guarding){notify('Serangan CPU berhasil ditahan');return}if(dodging&&Math.random()<.72){notify('Serangan CPU berhasil kamu hindari!');return}if(dist>3.65&&Math.random()<.72){notify('Serangan CPU tidak menjangkau');return}const st=playerSide==='red'?state.redStamina:state.blueStamina;if(st<12){notify('Kamu kelelahan, pulihkan stamina!');return}if(playerSide==='red')state.redStamina=Math.max(0,state.redStamina-9);else state.blueStamina=Math.max(0,state.blueStamina-9);paintStamina();const pd=fighterData(state.player),baseDmg=state.difficulty==='hard'?5:state.difficulty==='easy'?2:3,dmg=Math.max(1,baseDmg-Math.floor((pd.defense||0)*.7));animateAction(player,'HIT');if(playerSide==='blue'){state.blueHp=Math.max(0,state.blueHp-dmg);document.getElementById('blueHealth').style.width=state.blueHp+'%'}else{state.redHp=Math.max(0,state.redHp-dmg);document.getElementById('redHealth').style.width=state.redHp+'%'}flashImpact();notify(state.opponent+' mendaratkan '+move+'!');if((playerSide==='blue'?state.blueHp:state.redHp)<18)countKnockdown(playerSide)}},650)}
+function animateAction(f,kind){if(!f)return;f.action=kind;f.actionTime=performance.now();f.actionDuration=kind==='KICK'?.9:((kind==='KNEE'||kind==='ELBOW')?.7:.54);f.swing=1;f.impact=0}
+function startAI(){clearInterval(state.aiId);state.aiId=setInterval(()=>{if(!document.getElementById('fightScreen').classList.contains('active')||state.finishing||state.knockdown||state.paused||state.roundBreak)return;const aiSide=state.corner==='red'?'blue':'red',playerSide=state.corner;const ai=state.fighters?.[aiSide],player=state.fighters?.[playerSide];if(!ai||!player)return;const dx=player.root.position.x-ai.root.position.x,dz=player.root.position.z-ai.root.position.z,dist=Math.hypot(dx,dz);const retreat=dist<2.15&&Math.random()<.38,sideStep=Math.sin(performance.now()*.0017+(ai.side==='red'?0:2))*.11;if(dist>3.05){ai.root.position.x+=Math.sign(dx)*Math.min(.24,Math.abs(dx)*.105);ai.root.position.z+=Math.sign(dz)*Math.min(.17,Math.abs(dz)*.1)}else if(retreat){ai.root.position.x-=Math.sign(dx)*.18;ai.root.position.z-=Math.sign(dz)*.06}else{ai.root.position.z+=sideStep}const chance=state.difficulty==='hard'?.78:state.difficulty==='easy'?.32:.54;if(dist<4.15&&Math.random()<chance){const moves=['JAB','CROSS','HOOK','UPPER','KICK','KNEE','ELBOW'];const move=moves[Math.floor(Math.random()*moves.length)];animateAction(ai,move);document.getElementById('fightStatus').textContent=state.opponent+' · '+move;const dodging=Math.hypot(state.move.x,state.move.y)>.35;if(state.guarding){notify('Serangan CPU berhasil ditahan');return}if(dodging&&Math.random()<.72){notify('Serangan CPU berhasil kamu hindari!');return}if(dist>3.65&&Math.random()<.72){notify('Serangan CPU tidak menjangkau');return}const st=playerSide==='red'?state.redStamina:state.blueStamina;if(st<12){notify('Kamu kelelahan, pulihkan stamina!');return}if(playerSide==='red')state.redStamina=Math.max(0,state.redStamina-9);else state.blueStamina=Math.max(0,state.blueStamina-9);paintStamina();const pd=fighterData(state.player),baseDmg=state.difficulty==='hard'?5:state.difficulty==='easy'?2:3,dmg=Math.max(1,baseDmg-Math.floor((pd.defense||0)*.7));animateAction(player,'HIT');if(playerSide==='blue'){state.blueHp=Math.max(0,state.blueHp-dmg);document.getElementById('blueHealth').style.width=state.blueHp+'%'}else{state.redHp=Math.max(0,state.redHp-dmg);document.getElementById('redHealth').style.width=state.redHp+'%'}flashImpact();notify(state.opponent+' mendaratkan '+move+'!');if((playerSide==='blue'?state.blueHp:state.redHp)<18)countKnockdown(playerSide)}},650)}
 function finishByPoints(){state.finishing=true;clearInterval(state.aiId);const ps=state.corner==='blue'?state.blueScore:state.redScore,cs=state.corner==='blue'?state.redScore:state.blueScore;const php=state.corner==='blue'?state.blueHp:state.redHp,chp=state.corner==='blue'?state.redHp:state.blueHp;const win=ps>cs||(ps===cs&&php>=chp);notify('Keputusan juri: '+(win?'KAMU MENANG':'KAMU KALAH')+' · '+ps+' - '+cs);if(state.gpMode)setTimeout(()=>completeGPMatch(win),1300);else showFightResult(win,false,ps,cs)}
 function countKnockdown(side){if(state.knockdown||state.finishing)return;state.knockdown=true;const fallen=state.fighters?.[side];if(fallen){fallen.down=true;fallen.root.rotation.z=side==='red'?.95:-.95;fallen.root.position.y=-.42}let n=8;notify('WASIT: '+n);const t=setInterval(()=>{n--;notify('WASIT: '+n);if(n<=0){clearInterval(t);const hp=side==='blue'?state.blueHp:state.redHp;if(hp<12){state.finishing=true;clearInterval(state.clockId);clearInterval(state.aiId);notify('TKO · Tidak mampu berdiri');if(state.gpMode)setTimeout(()=>completeGPMatch(false),1300)}else{if(fallen){fallen.down=false;fallen.root.rotation.z=0;fallen.root.position.y=0}if(side==='blue')state.blueHp=Math.max(20,state.blueHp);else state.redHp=Math.max(20,state.redHp);state.knockdown=false;notify('Petinju bangkit · laga dilanjutkan')}}},800)}
 function flashImpact(){const el=document.getElementById('impactFlash');if(!el)return;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),90)}
@@ -574,7 +590,9 @@ function initArena(){
   for(const f of [red,blue]){if(f.down){f.root.position.y=-.42;continue}
    const moved=Math.hypot(f.root.position.x-f.lastX,f.root.position.z-f.lastZ);f.walk=Math.min(1,moved/(Math.max(dt,.001)*2.5));f.lastX=f.root.position.x;f.lastZ=f.root.position.z;f.phase+=dt*(2.2+f.walk*8);
    const elapsed=(performance.now()-f.actionTime)/1000,duration=f.actionDuration||.62,active=elapsed<duration,progress=Math.min(1,elapsed/duration),wave=active?Math.sin(progress*Math.PI):0;
-   f.root.position.y=Math.abs(Math.sin(f.phase*2))*.018+f.walk*Math.abs(Math.sin(f.phase*2))*.035;f.root.rotation.z=Math.sin(f.phase)*.012*f.walk;
+   f.root.position.y=Math.abs(Math.sin(f.phase*2))*.018+f.walk*Math.abs(Math.sin(f.phase*2))*.035;
+   f.root.rotation.z=f.resting?(f.side==='red'?.14:-.14):Math.sin(f.phase)*.012*f.walk;
+   if(f.resting){f.arms.forEach((a,i)=>{a.rotation.x=-.18;a.rotation.z=i===0?.22:-.22});f.forearms.forEach(a=>{a.rotation.x=-.35;a.rotation.z=0});f.legs.forEach(a=>a.rotation.x=0);f.shins.forEach(a=>a.rotation.x=0);continue}
    f.arms.forEach((arm,i)=>{arm.rotation.x=-.12+Math.sin(f.phase+i*Math.PI)*.07*f.walk;arm.rotation.z=(i===0?1:-1)*(.12+f.walk*.06)});f.forearms.forEach(el=>{el.rotation.x=-.18;el.rotation.z=0});
    f.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(f.phase+i*Math.PI)*.52*f.walk});f.shins.forEach((knee,i)=>{knee.rotation.x=Math.max(0,Math.sin(f.phase+i*Math.PI))*-.42*f.walk});
    if(active){if(['JAB','CROSS','UPPER'].includes(f.action)){const arm=f.action==='JAB'?0:1;f.arms[arm].rotation.x-=wave*(f.action==='UPPER'?1.8:1.55);f.arms[arm].rotation.z+=(arm===0?1:-1)*wave*.16;f.forearms[arm].rotation.x-=wave*.62;f.root.rotation.y+=(f.action==='CROSS'?.22:.07)*wave;f.root.rotation.z+=(arm===0?-.04:.04)*wave}
@@ -586,7 +604,14 @@ function initArena(){
    }else if(f.action!=='IDLE')f.action='IDLE';
    if(state.guarding&&f===(state.corner==='red'?red:blue)){f.arms[0].rotation.x=-.72;f.arms[1].rotation.x=-.72;f.forearms[0].rotation.x=-.45;f.forearms[1].rotation.x=-.45;f.arms[0].rotation.z=.3;f.arms[1].rotation.z=-.3}
   }
-  if(state.move.x||state.move.y){const p=state.playerMesh;if(p){const stats=fighterData(state.player),speed=2.35+(stats.speed||0)*.12;const facing=state.corner==='blue'?-1:1;const forward=-state.move.y,strafe=state.move.x;p.position.x=Math.max(-4.25,Math.min(4.25,p.position.x+forward*facing*dt*speed));p.position.z=Math.max(-4,Math.min(4,p.position.z+strafe*facing*dt*speed))}}
+  {
+  const p=state.playerMesh,vel=state.playerVelocity||(state.playerVelocity={x:0,z:0});
+  const targetX=state.roundBreak?0:(state.move.y*-1)*(state.corner==='blue'?-1:1);
+  const targetZ=state.roundBreak?0:state.move.x*(state.corner==='blue'?-1:1);
+  const stats=fighterData(state.player),speed=2.55+(stats.speed||0)*.12,blend=1-Math.exp(-dt*8);
+  vel.x+=(targetX*speed-vel.x)*blend;vel.z+=(targetZ*speed-vel.z)*blend;
+  if(p&&Math.hypot(vel.x,vel.z)>.015){p.position.x=Math.max(-4.25,Math.min(4.25,p.position.x+vel.x*dt));p.position.z=Math.max(-4,Math.min(4,p.position.z+vel.z*dt))}
+ }
   if(document.getElementById('fightScreen').classList.contains('active'))renderer.render(scene,camera);
  }
  requestAnimationFrame(loop);
@@ -677,5 +702,69 @@ html,body{margin:0;min-height:100%;overflow-x:hidden}
  #settings .choice{padding:5px 9px;min-height:30px}
  #settings .panel{padding:9px 12px}
  #settings .panel p{line-height:1.35!important}
+}
+</style>
+<style>
+/* Final compact pass: setup CTA and in-fight HUD no longer cover the playfield. */
+#settings{overflow-y:auto!important;padding-bottom:8px!important}
+#settings .topbar{margin-bottom:3px!important;min-height:28px}
+#settings .heading{font-size:clamp(21px,2.5vw,30px)!important;margin:2px 0 5px!important}
+#settings .two-col{gap:8px!important}
+#settings .panel{padding:7px 9px!important;border-radius:12px}
+#settings .field{margin:2px 0!important;gap:6px!important}
+#settings .field label{font-size:11px!important;letter-spacing:1px!important;width:82px!important;flex-basis:82px!important}
+#settings .choice{min-height:27px!important;padding:4px 8px!important;font-size:12px!important;letter-spacing:1px!important}
+#settings .choices{gap:4px!important}
+#settings .two-col>.panel:first-child>.red{display:block;width:100%;margin:5px 0 0!important;padding:7px 10px!important;font-size:17px!important}
+#settings .panel p{font-size:12px!important;line-height:1.3!important;margin:5px 0!important}
+#settings .panel h2{font-size:20px!important;margin:2px 0 4px!important}
+#fightScreen .hud{top:6px;left:1%;right:1%;gap:5px;align-items:flex-start}
+#fightScreen .hud-card{width:34%;padding:5px 7px;border-top-width:2px}
+#fightScreen .fighter-name{font-size:clamp(13px,2vw,20px)}
+#fightScreen .hud-card small{font-size:9px;line-height:1.05}
+#fightScreen .bar{height:7px;margin-top:3px}
+#fightScreen .bar.stamina{height:4px;margin-top:2px}
+#fightScreen .timer{top:6px;padding:4px 10px;min-width:84px;border-width:1px}
+#fightScreen .timer b{font-size:clamp(21px,3vw,28px);line-height:1}
+#fightScreen .timer small{font-size:9px;line-height:1.15}
+#fightScreen .fight-status{top:76px;font-size:11px;padding:4px 9px}
+#fightScreen .fight-controls{inset:auto 8px 8px;align-items:end}
+#fightScreen .stick{width:clamp(76px,13vw,105px);height:clamp(76px,13vw,105px)}
+#fightScreen .stick:after{width:38px;height:38px}
+#fightScreen .stick-knob{width:38px;height:38px}
+#fightScreen .action-pad{grid-template-columns:repeat(4,minmax(42px,58px));gap:4px}
+#fightScreen .action-pad button{height:clamp(42px,7vw,54px);font-size:10px;border-width:2px}
+#fightScreen .fight-bottom{bottom:7px;left:50%;transform:translateX(-50%)}
+#fightScreen .fight-bottom button{padding:5px 9px;font-size:11px}
+#fightScreen .pause-button{top:76px;right:8px;padding:5px 9px;font-size:15px}
+@media(max-width:800px){
+ #settings .two-col{grid-template-columns:1fr!important;gap:5px!important}
+ #settings .two-col>.panel:last-child{display:none!important}
+ #settings .panel{padding:6px 8px!important}
+ #settings .field{margin:1px 0!important}
+ #settings .field label{width:72px!important;flex-basis:72px!important;font-size:10px!important}
+ #settings .choice{min-height:25px!important;padding:3px 7px!important;font-size:11px!important}
+ #settings .two-col>.panel:first-child>.red{margin-top:4px!important;padding:6px!important}
+ #fightScreen .hud-card{width:35%;padding:4px 5px}
+ #fightScreen .timer{top:64px}
+ #fightScreen .fight-status{top:112px}
+ #fightScreen .fight-controls{bottom:6px}
+ #fightScreen .stick{width:82px;height:82px}
+ #fightScreen .action-pad{grid-template-columns:repeat(4,46px);gap:3px}
+ #fightScreen .action-pad button{height:43px;font-size:9px;padding:1px}
+ #fightScreen .fight-bottom{bottom:104px}
+}
+@media(max-height:520px){
+ #settings .two-col>.panel:last-child{display:none!important}
+ #settings .two-col{grid-template-columns:1fr!important}
+ #settings .field{margin:1px 0!important}
+ #settings .choice{min-height:23px!important;padding:2px 6px!important}
+ #fightScreen .timer{top:4px}
+ #fightScreen .fight-status{top:54px}
+ #fightScreen .fight-controls{bottom:4px}
+ #fightScreen .stick{width:70px;height:70px}
+ #fightScreen .action-pad{grid-template-columns:repeat(4,40px)}
+ #fightScreen .action-pad button{height:38px}
+ #fightScreen .fight-bottom{bottom:4px;left:50%;transform:translateX(-50%)}
 }
 </style>
