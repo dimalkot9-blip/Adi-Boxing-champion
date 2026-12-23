@@ -670,27 +670,40 @@ async function initArena(){
   const root=new THREE.Group();scene.add(root);root.position.set(x,isRef?0:.48,isRef?-1.25:0);if(side==='blue')root.rotation.y=Math.PI;
   const skin=new THREE.MeshStandardMaterial({color:isRef?0x20242c:side==='red'?0x98674f:0xb67b5c,roughness:.72}),muscle=new THREE.MeshStandardMaterial({color:isRef?0x20242c:side==='red'?0xa8755b:0xc18a68,roughness:.68}),highlight=new THREE.MeshStandardMaterial({color:isRef?0x282d36:side==='red'?0xb9866c:0xd39a78,roughness:.7}),shorts=new THREE.MeshStandardMaterial({color:isRef?0x171a20:side==='red'?0x9f1d2b:0x174ba7,roughness:.8}),glove=new THREE.MeshStandardMaterial({color:isRef?0x111318:side==='red'?0xe02d3b:0x2868e7,roughness:.42}),boot=new THREE.MeshStandardMaterial({color:0x17191e,roughness:.85}),dark=new THREE.MeshStandardMaterial({color:0x211a18,roughness:.8}),white=new THREE.MeshStandardMaterial({color:0xf4eee2,roughness:.4});
   const part=(parent,geo,mat,pos,scale)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
-  // Torso human-shaped mesh: continuous waist, abdomen, chest and shoulder taper.
-  const torsoProfile=[
-   new THREE.Vector2(.205,1.30),new THREE.Vector2(.235,1.38),new THREE.Vector2(.225,1.52),
-   new THREE.Vector2(.255,1.67),new THREE.Vector2(.305,1.82),new THREE.Vector2(.355,1.98),
-   new THREE.Vector2(.385,2.12),new THREE.Vector2(.365,2.24),new THREE.Vector2(.315,2.34),
-   new THREE.Vector2(.205,2.43),new THREE.Vector2(.145,2.48)
+  // Torso tapered across the front: broad shoulders/chest, narrow waist, fuller pelvis.
+  // Unlike LatheGeometry, this is not rotationally symmetric, so it won't read as a tube.
+  const torsoRings=[
+   {y:1.27,w:.235,d:.145},{y:1.38,w:.225,d:.145},{y:1.52,w:.205,d:.135},
+   {y:1.68,w:.245,d:.155},{y:1.84,w:.295,d:.175},{y:2.00,w:.345,d:.185},
+   {y:2.14,w:.385,d:.18},{y:2.25,w:.405,d:.16},{y:2.34,w:.335,d:.135},
+   {y:2.43,w:.155,d:.115}
   ];
-  const torsoGeo=new THREE.LatheGeometry(torsoProfile,32);
-  torsoGeo.scale(1,1,.72);
-  const torsoMesh=part(root,torsoGeo,isRef?skin:muscle,[0,0,0]);
-  // Pectorals sit close to the chest surface rather than looking like detached balls.
-  for(const s of [-1,1]){
-   part(root,new THREE.SphereGeometry(1,24,18),highlight,[s*.17,2.20,.205],[.175,.115,.075]);
-   part(root,new THREE.SphereGeometry(1,16,12),muscle,[s*.12,1.88,.205],[.105,.14,.055]);
-  }
-  // Subtle abdominal definition follows the torso contour.
-  if(!isRef){
-   for(let row=0;row<3;row++)for(const s of [-1,1]){
-    part(root,new THREE.SphereGeometry(1,16,12),highlight,[s*.073,1.78-row*.125,.198],[.066,.048,.025]);
+  const torsoVertices=[],torsoIndices=[],segments=32;
+  for(const ring of torsoRings){
+   for(let j=0;j<=segments;j++){
+    const a=j/segments*Math.PI*2;
+    const front=Math.max(0,Math.cos(a));
+    const chestFullness=(ring.y>1.82&&ring.y<2.3)?front*.018:0;
+    torsoVertices.push(Math.sin(a)*ring.w,ring.y,Math.cos(a)*(ring.d+chestFullness));
    }
-   for(const s of [-1,1])part(root,new THREE.SphereGeometry(1,18,14),muscle,[s*.285,1.82,.025],[.075,.20,.115]);
+  }
+  for(let r=0;r<torsoRings.length-1;r++)for(let j=0;j<segments;j++){
+   const a=r*(segments+1)+j,b=a+segments+1;
+   torsoIndices.push(a,b,a+1,b,b+1,a+1);
+  }
+  const torsoGeo=new THREE.BufferGeometry();
+  torsoGeo.setAttribute('position',new THREE.Float32BufferAttribute(torsoVertices,3));
+  torsoGeo.setIndex(torsoIndices);torsoGeo.computeVertexNormals();
+  const torsoMesh=part(root,torsoGeo,isRef?skin:muscle,[0,0,0]);
+  // Low-profile pectorals follow the chest surface instead of protruding like separate balls.
+  if(!isRef)for(const s of [-1,1]){
+   part(root,new THREE.SphereGeometry(1,24,16),highlight,[s*.17,2.19,.145],[.17,.095,.035]);
+  }
+  // Restrained abdominal planes; keep the front silhouette smooth.
+  if(!isRef){
+   for(let row=0;row<2;row++)for(const s of [-1,1]){
+    part(root,new THREE.SphereGeometry(1,16,12),highlight,[s*.068,1.88-row*.13,.143],[.058,.042,.012]);
+   }
   }
   part(root,new THREE.CylinderGeometry(.105,.125,.16,18),skin,[0,2.49,0]);
   part(root,new THREE.CapsuleGeometry(.255,.17,6,16),shorts,[0,1.22,0],[1,.88,.78]);
