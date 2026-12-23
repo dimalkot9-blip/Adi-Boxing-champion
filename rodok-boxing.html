@@ -100,7 +100,7 @@ function startClock(){clearInterval(state.clockId);const paint=()=>document.getE
 function startAI(){clearInterval(state.aiId);state.aiId=setInterval(()=>{if(!document.getElementById('fightScreen').classList.contains('active')||state.finishing||state.knockdown)return;const chance=state.difficulty==='hard'?.7:state.difficulty==='easy'?.28:.48;if(Math.random()<chance){const dmg=state.difficulty==='hard'?4:3;const side=state.corner;if(side==='blue'){state.blueHp=Math.max(0,state.blueHp-dmg);document.getElementById('blueHealth').style.width=state.blueHp+'%'}else{state.redHp=Math.max(0,state.redHp-dmg);document.getElementById('redHealth').style.width=state.redHp+'%'}notify(state.opponent+' menyerang!');if((side==='blue'?state.blueHp:state.redHp)<18)countKnockdown(side)}},2400)}
 function finishByPoints(){state.finishing=true;clearInterval(state.aiId);const ps=state.corner==='blue'?state.blueScore:state.redScore,cs=state.corner==='blue'?state.redScore:state.blueScore;const php=state.corner==='blue'?state.blueHp:state.redHp,chp=state.corner==='blue'?state.redHp:state.blueHp;const win=ps>cs||(ps===cs&&php>=chp);notify('Keputusan juri: '+(win?'KAMU MENANG':'KAMU KALAH')+' · '+ps+' - '+cs);if(state.gpMode)setTimeout(()=>completeGPMatch(win),1300)}
 function countKnockdown(side){if(state.knockdown||state.finishing)return;state.knockdown=true;let n=8;notify('WASIT: '+n);const t=setInterval(()=>{n--;notify('WASIT: '+n);if(n<=0){clearInterval(t);state.knockdown=false;const hp=side==='blue'?state.blueHp:state.redHp;if(hp<12){state.finishing=true;clearInterval(state.clockId);clearInterval(state.aiId);notify('TKO · Tidak mampu berdiri');if(state.gpMode)setTimeout(()=>completeGPMatch(false),1300)}else{if(side==='blue')state.blueHp=Math.max(20,state.blueHp);else state.redHp=Math.max(20,state.redHp);notify('Petarung bangkit · laga dilanjutkan')}}},800)}
-window.attack=(kind)=>{if(state.finishing||state.knockdown)return;if(kind==='GUARD'){notify('Guard aktif');return}const chance={JAB:.84,CROSS:.7,HOOK:.6,KICK:.57,UPPER:.53}[kind]||.6;if(Math.random()>chance){notify(kind+' meleset');return}const damage=kind==='KICK'?5:kind==='HOOK'||kind==='UPPER'?4:3;const red=state.corner==='red';if(red){state.blueHp=Math.max(0,state.blueHp-damage);state.redScore+=kind==='KICK'?2:1;document.getElementById('blueHealth').style.width=state.blueHp+'%'}else{state.redHp=Math.max(0,state.redHp-damage);state.blueScore+=kind==='KICK'?2:1;document.getElementById('redHealth').style.width=state.redHp+'%'}notify(kind+' masuk bersih · poin juri bertambah');if((red?state.blueHp:state.redHp)<=0){state.finishing=true;clearInterval(state.clockId);clearInterval(state.aiId);notify('KNOCKOUT · Wasit menghentikan pertandingan');if(state.gpMode)setTimeout(()=>completeGPMatch(true),1300)}};
+window.attack=(kind)=>{if(state.finishing||state.knockdown)return;if(state.fighters){const f=state.corner==='red'?state.fighters.red:state.fighters.blue;f.swing=1;}if(kind==='GUARD'){notify('Guard aktif');return}const chance={JAB:.84,CROSS:.7,HOOK:.6,KICK:.57,UPPER:.53}[kind]||.6;if(Math.random()>chance){notify(kind+' meleset');return}const damage=kind==='KICK'?5:kind==='HOOK'||kind==='UPPER'?4:3;const red=state.corner==='red';if(red){state.blueHp=Math.max(0,state.blueHp-damage);state.redScore+=kind==='KICK'?2:1;document.getElementById('blueHealth').style.width=state.blueHp+'%'}else{state.redHp=Math.max(0,state.redHp-damage);state.blueScore+=kind==='KICK'?2:1;document.getElementById('redHealth').style.width=state.redHp+'%'}notify(kind+' masuk bersih · poin juri bertambah');if((red?state.blueHp:state.redHp)<=0){state.finishing=true;clearInterval(state.clockId);clearInterval(state.aiId);notify('KNOCKOUT · Wasit menghentikan pertandingan');if(state.gpMode)setTimeout(()=>completeGPMatch(true),1300)}};
 window.endFight=()=>{clearInterval(state.clockId);clearInterval(state.aiId);state.finishing=true;state.gpMode=false;show('home')};
 function beginGrandPrix(){state.gp=[state.gpPlayer,...names.filter(n=>n!==state.gpPlayer).sort(()=>Math.random()-.5).slice(0,7)];state.gpRound=0;state.gpIndex=0;state.gpWinners=[];state.gpMode=true;drawBracket();show('bracket')}
 window.beginGrandPrix=beginGrandPrix;
@@ -108,17 +108,69 @@ function drawBracket(){const qa=document.getElementById('quarterA'),qb=document.
 function playNextGP(){if(state.gpRound===0&&state.gpIndex>=4){state.gpRound=1;state.gpIndex=0;state.gp=state.gpWinners.slice();state.gpWinners=[];drawBracket()}else if(state.gpRound===1&&state.gpIndex>=2){state.gpRound=2;state.gpIndex=0;state.gp=state.gpWinners.slice();state.gpWinners=[];drawBracket()}else if(state.gpRound===2&&state.gpIndex>=1){notify('JUARA GRAND PRIX: '+state.gpWinners[0]+' · SABUK JUARA');document.getElementById('gpStatus').textContent='Juara: '+state.gpWinners[0]+' · Sabuk juara berhasil diraih.';return}const pair=state.gp.slice(state.gpIndex*2,state.gpIndex*2+2);if(pair.length!==2){notify('Bagan belum siap');return}state.gpCurrent={a:pair[0],b:pair[1]};state.gpIndex++;if(pair.includes(state.gpPlayer)){state.player=state.gpPlayer;state.opponent=pair[0]===state.gpPlayer?pair[1]:pair[0];state.gpMode=true;state.corner='blue';state.rounds=3;state.duration=60;state.round=1;state.time=60;state.redHp=state.blueHp=100;state.redScore=state.blueScore=0;state.finishing=false;state.knockdown=false;document.getElementById('hudRed').textContent=pair[0];document.getElementById('hudBlue').textContent=pair[1];document.getElementById('redHealth').style.width=document.getElementById('blueHealth').style.width='100%';document.getElementById('roundLabel').textContent='RONDE 1';show('fightScreen');startClock();startAI();notify('Grand Prix · '+pair[0]+' VS '+pair[1])}else{const winner=Math.random()<.5?pair[0]:pair[1];state.gpWinners.push(winner);notify('CPU menang: '+winner);document.getElementById('gpStatus').textContent='CPU selesai bertanding. Pemenang '+winner+'. Klik lagi untuk lanjut.'}}
 function completeGPMatch(playerWon){const winner=playerWon?state.gpPlayer:(state.gpCurrent.a===state.gpPlayer?state.gpCurrent.b:state.gpCurrent.a);state.gpWinners.push(winner);state.gpMode=false;show('bracket');drawBracket();document.getElementById('gpStatus').textContent=winner+' lolos ke babak berikutnya.'}
 window.playNextGP=playNextGP;
-function initArena(){if(state.renderer)return;const canvas=document.getElementById('arena');const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.setClearColor(0x090b12);const scene=new THREE.Scene();scene.background=new THREE.Color(0x090b12);scene.fog=new THREE.Fog(0x090b12,18,42);const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,8,16);camera.lookAt(0,2,0);scene.add(new THREE.HemisphereLight(0xb9d8ff,0x302020,2));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(-5,12,7);light.castShadow=true;scene.add(light);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x17191e,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.08;floor.receiveShadow=true;scene.add(floor);
-const ring=new THREE.Mesh(new THREE.BoxGeometry(10,.25,10),new THREE.MeshStandardMaterial({color:0x38383b}));ring.position.y=.12;ring.receiveShadow=true;scene.add(ring);
-for(let y of [1.1,1.65,2.2,2.75]){const ropeMat=new THREE.MeshStandardMaterial({color:0xe5e6eb});for(let z of [-5,5]){const r=new THREE.Mesh(new THREE.BoxGeometry(10,.055,.055),ropeMat);r.position.set(0,y,z);scene.add(r)}for(let x of [-5,5]){const r=new THREE.Mesh(new THREE.BoxGeometry(.055,.055,10),ropeMat);r.position.set(x,y,0);scene.add(r)}}
-function boxer(x,color){const g=new THREE.Group();const skin=new THREE.MeshStandardMaterial({color,roughness:.72});const shorts=new THREE.MeshStandardMaterial({color:x<0?0xc72d36:0x235fd0,roughness:.8});function part(geo,mat,pos,scale){const m=new THREE.Mesh(geo,mat);m.position.set(...pos);m.scale.set(...scale);m.castShadow=true;g.add(m);return m}
-part(new THREE.SphereGeometry(1,24,16),skin,[0,2.2,0],[.52,.72,.32]);part(new THREE.SphereGeometry(1,24,16),skin,[0,3.05,0],[.22,.25,.22]);part(new THREE.BoxGeometry(.78,.45,.48),shorts,[0,1.48,0],[1,1,1]);
-for(let side of [-1,1]){part(new THREE.CylinderGeometry(.12,.16,.85,12),skin,[side*.24,.82,0],[1,1,1]);part(new THREE.SphereGeometry(.2,16,12),skin,[side*.24,.38,.02],[1,1,1]);const arm=part(new THREE.CylinderGeometry(.13,.17,.85,12),skin,[side*.53,2.45,.05],[1,1,1]);arm.rotation.z=side*.35;const glove=new THREE.Mesh(new THREE.SphereGeometry(.23,16,12),new THREE.MeshStandardMaterial({color:x<0?0xd52c35:0x2866dc}));glove.position.set(side*.62,2.0,.28);glove.castShadow=true;g.add(glove)}
-g.position.set(x,0,0);scene.add(g);return g}
-const p1=boxer(-2.4,0xb77e61),p2=boxer(2.4,0x9b684e);p2.rotation.y=Math.PI;
-const referee=boxer(0,0x22252d);referee.scale.set(.8,.95,.8);referee.position.z=-1.2;
-function animate(){if(!document.getElementById('fightScreen').classList.contains('active'))return;requestAnimationFrame(animate);renderer.render(scene,camera)}animate();state.renderer=renderer;state.scene=scene;state.camera=camera;state.playerMesh=p1;state.opponentMesh=p2;window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)})}
+function initArena(){
+ const canvas=document.getElementById('arena');
+ if(state.renderer){state.renderer.setSize(innerWidth,innerHeight);return}
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x090b12);scene.fog=new THREE.Fog(0x090b12,22,48);
+ const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,7.2,17);camera.lookAt(0,1.5,0);
+ scene.add(new THREE.HemisphereLight(0xd5e5ff,0x39251e,2.0));
+ const key=new THREE.DirectionalLight(0xffe6cc,3.4);key.position.set(-5,12,8);key.castShadow=true;scene.add(key);
+ const blueSpot=new THREE.PointLight(0x2865ff,35,25);blueSpot.position.set(7,7,-4);scene.add(blueSpot);
+ const redSpot=new THREE.PointLight(0xff253d,28,22);redSpot.position.set(-7,6,2);scene.add(redSpot);
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(45,45),new THREE.MeshStandardMaterial({color:0x11141b,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-.15;floor.receiveShadow=true;scene.add(floor);
+ const ring=new THREE.Mesh(new THREE.BoxGeometry(10,.25,10),new THREE.MeshStandardMaterial({color:0x333338,roughness:.88}));ring.position.y=.05;ring.receiveShadow=true;scene.add(ring);
+ const ropeMat=new THREE.MeshStandardMaterial({color:0xe8e7e4,roughness:.45});
+ for(const y of [1.05,1.6,2.15,2.7]){for(const z of [-5,5]){const r=new THREE.Mesh(new THREE.BoxGeometry(10,.065,.065),ropeMat);r.position.set(0,y,z);scene.add(r)}for(const x of [-5,5]){const r=new THREE.Mesh(new THREE.BoxGeometry(.065,.065,10),ropeMat);r.position.set(x,y,0);scene.add(r)}}
+ for(const [x,z,col] of [[-5,-5,0xc92335],[5,-5,0xe9e9e9],[-5,5,0xe9e9e9],[5,5,0x2454c5]]){const p=new THREE.Mesh(new THREE.BoxGeometry(.3,3,.3),new THREE.MeshStandardMaterial({color:col}));p.position.set(x,1.5,z);p.castShadow=true;scene.add(p)}
+ // Tribun dan lampu penonton sebagai latar arena.
+ for(let i=0;i<32;i++){const bulb=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),new THREE.MeshBasicMaterial({color:i%2?0xffd58a:0x9ecbff}));bulb.position.set(-12+i*.78,4.5,-7.5);scene.add(bulb)}
+ function fighter(x,side,isRef=false){
+  const root=new THREE.Group();scene.add(root);root.position.set(x,0,isRef?-1.25:0);if(side==='blue')root.rotation.y=Math.PI;
+  const skin=new THREE.MeshStandardMaterial({color:isRef?0x20242c:side==='red'?0x98674f:0xb67b5c,roughness:.72});
+  const muscle=new THREE.MeshStandardMaterial({color:isRef?0x20242c:side==='red'?0xa8755b:0xc18a68,roughness:.7});
+  const shorts=new THREE.MeshStandardMaterial({color:isRef?0x171a20:side==='red'?0x9f1d2b:0x174ba7,roughness:.8});
+  const glove=new THREE.MeshStandardMaterial({color:isRef?0x111318:side==='red'?0xe02d3b:0x2868e7,roughness:.45});
+  const black=new THREE.MeshStandardMaterial({color:0x17191e,roughness:.85});
+  const part=(parent,geo,mat,pos,scale)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
+  // Torso berlapis bahu, dada dan perut agar siluet petinju lebih atletis.
+  part(root,new THREE.CylinderGeometry(.27,.32,.48,18),skin,[0,1.42,0]);
+  part(root,new THREE.SphereGeometry(1,24,18),muscle,[0,2.05,0],[.58,.72,.34]);
+  part(root,new THREE.SphereGeometry(1,20,16),muscle,[-.25,2.3,.02],[.34,.25,.34]);
+  part(root,new THREE.SphereGeometry(1,20,16),muscle,[.25,2.3,.02],[.34,.25,.34]);
+  part(root,new THREE.SphereGeometry(1,18,14),skin,[0,1.73,.27],[.32,.35,.13]);
+  part(root,new THREE.BoxGeometry(.78,.42,.5),shorts,[0,1.18,0]);
+  part(root,new THREE.SphereGeometry(.22,20,16),skin,[0,2.78,0],[.82,1,.8]);
+  part(root,new THREE.SphereGeometry(.13,16,12),skin,[0,2.58,.12],[.85,.55,.7]);
+  const arms=[],legs=[];
+  for(const s of [-1,1]){
+   const shoulder=new THREE.Group();shoulder.position.set(s*.48,2.38,0);root.add(shoulder);
+   part(shoulder,new THREE.SphereGeometry(.22,16,12),muscle,[0,0,0],[1,1.08,1]);
+   part(shoulder,new THREE.CapsuleGeometry(.14,.42,5,12),muscle,[s*.04,-.34,.02]);
+   part(shoulder,new THREE.SphereGeometry(.145,14,12),skin,[s*.07,-.62,.04]);
+   part(shoulder,new THREE.CapsuleGeometry(.12,.2,4,10),skin,[s*.07,-.75,.08]);
+   part(shoulder,new THREE.SphereGeometry(.2,18,14),glove,[s*.08,-.91,.2],[1,1.05,1.12]);
+   arms.push(shoulder);
+   const hip=new THREE.Group();hip.position.set(s*.21,1.05,0);root.add(hip);
+   part(hip,new THREE.CapsuleGeometry(.17,.48,5,12),muscle,[0,-.34,0]);
+   part(hip,new THREE.CapsuleGeometry(.13,.38,5,12),skin,[0,-.76,.02]);
+   part(hip,new THREE.BoxGeometry(.28,.13,.42),isRef?black:skin,[0,-.98,.13]);
+   legs.push(hip);
+  }
+  return {root,arms,legs,side,phase:Math.random()*6,swing:0};
+ }
+ const red=fighter(-2.15,'red'),blue=fighter(2.15,'blue'),ref=fighter(0,'ref',true);
+ state.renderer=renderer;state.scene=scene;state.camera=camera;state.fighters={red,blue,ref};state.playerMesh=state.corner==='red'?red.root:blue.root;state.opponentMesh=state.corner==='red'?blue.root:red.root;
+ let last=0;
+ function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.04)||0;last=t;
+  red.phase+=dt*2.4;blue.phase+=dt*2.2;
+  for(const f of [red,blue]){f.root.position.y=Math.abs(Math.sin(f.phase))*.025;f.arms.forEach((arm,i)=>{arm.rotation.x=-.28+Math.sin(f.phase+i)*.025;arm.rotation.z=(i===0?1:-1)*.12});f.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(f.phase+i*Math.PI)*.025});if(f.swing>0){f.arms[1].rotation.x-=f.swing*.8;f.arms[1].rotation.z-=f.swing*.5;f.swing=Math.max(0,f.swing-dt*3.8)}}
+  if(state.move.x||state.move.y){const p=state.playerMesh;if(p){p.position.x=Math.max(-4,Math.min(4,p.position.x+state.move.x*dt*2));p.position.z=Math.max(-3.8,Math.min(3.8,p.position.z+state.move.y*dt*2))}}
+  if(document.getElementById('fightScreen').classList.contains('active'))renderer.render(scene,camera);
+ }
+ requestAnimationFrame(loop);
+ window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+}
 const stick=document.getElementById('stick');let dragging=false;stick.addEventListener('pointerdown',e=>{dragging=true;stick.setPointerCapture(e.pointerId)});stick.addEventListener('pointermove',e=>{if(!dragging)return;const r=stick.getBoundingClientRect();const dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);state.move={x:Math.max(-1,Math.min(1,dx)),y:Math.max(-1,Math.min(1,dy))};if(state.playerMesh){state.playerMesh.position.x=Math.max(-4,Math.min(0,state.playerMesh.position.x+state.move.x*.035));state.playerMesh.position.z=Math.max(-3,Math.min(3,state.playerMesh.position.z+state.move.y*.035))}});stick.addEventListener('pointerup',()=>dragging=false);stick.addEventListener('pointercancel',()=>dragging=false);
 </script>
 </body>
