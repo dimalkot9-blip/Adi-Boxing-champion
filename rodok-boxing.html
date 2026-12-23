@@ -292,7 +292,7 @@ html,body{height:100%;overscroll-behavior:none}
 </head>
 <body>
 <section id="splash" class="screen active" aria-label="Halaman awal">
- <button class="splash-play" onclick="show('home')">PLAY</button>
+ <button class="splash-play" type="button" onclick="document.getElementById('splash').classList.remove('active');document.getElementById('splash').setAttribute('aria-hidden','true');document.getElementById('home').classList.add('active');document.getElementById('home').setAttribute('aria-hidden','false');window.scrollTo(0,0)">PLAY</button>
 </section>
 
 <section id="home" class="screen">
