@@ -954,3 +954,45 @@ html,body{margin:0;min-height:100%;overflow-x:hidden}
 .commentary-tag{font:900 10px 'Barlow Condensed';letter-spacing:2px;color:#ffc747}.commentary-box b{font-size:clamp(12px,1.5vw,16px);line-height:1.35}
 @media(max-width:700px){.fighter-profile{grid-template-columns:1fr}.profile-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.commentary-box{bottom:clamp(112px,17vh,165px);width:82vw;padding:8px 10px}}
 </style>
+
+<style>
+
+/* FINAL: compact fighter selection grid to fit one screen */
+#fighters{height:100svh!important;min-height:0!important;overflow:hidden!important;display:none}
+#fighters.active{display:flex!important;flex-direction:column}
+#fighters .topbar{margin-bottom:3px!important;min-height:28px}
+#fighters .heading{font-size:clamp(22px,2.6vw,32px)!important;margin:2px 0 6px!important}
+#fighters>.panel{flex:1 1 auto!important;min-height:0!important;padding:7px!important;gap:5px}
+#fighters .fighter-grid{flex:1 1 auto!important;min-height:0!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);align-content:stretch!important;gap:5px!important}
+#fighters .fighter{min-height:0!important;border-radius:8px!important}
+#fighters .portrait{height:clamp(25px,4.2vh,40px)!important;font-size:clamp(19px,2.2vw,27px)!important}
+#fighters .fighter-info{padding:3px 5px!important;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#fighters .fighter-info b{font-size:clamp(10px,1.1vw,13px)!important;line-height:1.05}
+#fighters .fighter-info small{font-size:clamp(7px,.75vw,9px)!important;line-height:1.05}
+#fighters .fighter-profile{margin:2px 0!important;padding:5px 8px!important;gap:6px!important;grid-template-columns:minmax(100px,.7fr) minmax(0,1.5fr)!important}
+#fighters .profile-head strong{font-size:17px!important}
+#fighters .profile-rating{font-size:11px}
+#fighters .profile-stats{gap:3px 8px!important}
+#fighters .profile-stat{font-size:8px!important;grid-template-columns:55px 1fr 18px!important}
+#fighters .profile-stat i{height:5px!important}
+#fighters .row{margin-top:2px!important;gap:8px}
+#fighters .row>div{font-size:10px!important}
+#fighters .row button{padding:6px 11px!important;font-size:13px!important}
+@media(max-width:800px){
+ #fighters .fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+ #fighters .portrait{height:clamp(22px,3.8vh,34px)!important}
+ #fighters .fighter-info{padding:2px 3px!important;gap:2px}
+ #fighters .fighter-info b{font-size:10px!important}
+ #fighters .fighter-info small{font-size:7px!important}
+ #fighters .fighter-profile{grid-template-columns:1fr!important;padding:4px 6px!important}
+ #fighters .profile-stats{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #fighters .profile-stat{grid-template-columns:1fr!important;gap:2px!important;font-size:7px!important}
+ #fighters .profile-stat i{display:none}
+}
+@media(max-height:560px){
+ #fighters .fighter-profile{display:none!important}
+ #fighters .fighter-grid{grid-auto-rows:minmax(0,1fr)}
+ #fighters .portrait{height:22px!important}
+}
+
+</style>
