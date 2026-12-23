@@ -151,10 +151,148 @@ html,body{height:100%;overscroll-behavior:none}
 /* Fighter animation and full arena crowd update */
 #fightScreen{background:#070910}#arena{touch-action:none}
 @media(max-width:800px){.fight-controls{bottom:max(10px,env(safe-area-inset-bottom))}.stick{width:112px;height:112px}.action-pad button{height:62px}}
-</style>
+
+/* INTRO SPLASH + FIT-TO-SCREEN MENU REFINEMENT */
+#splash{isolation:isolate;justify-content:space-between;padding:clamp(14px,3vh,30px) clamp(16px,5vw,76px);background:radial-gradient(ellipse at 72% 45%,#24334b 0%,#101722 32%,#080a10 72%);overflow:hidden}
+.splash-noise{position:absolute;inset:0;z-index:-1;opacity:.16;background:repeating-linear-gradient(115deg,transparent 0 48px,#ffffff18 49px,#ffffff18 50px)}
+.splash-top,.splash-bottom{display:flex;justify-content:space-between;gap:12px;color:#aeb8c8;font:800 10px 'Barlow Condensed';letter-spacing:2.5px}
+.splash-main{width:min(1120px,100%);margin:auto;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px;min-height:0}
+.splash-copy{position:relative;z-index:2}.splash-copy .eyebrow{font-size:12px}
+.splash-copy h1{font:900 clamp(52px,9vw,112px)/.78 'Barlow Condensed';letter-spacing:-2px;margin:15px 0 20px;text-shadow:0 8px 30px #000b}
+.splash-copy h1 em{font-style:italic;color:var(--red);text-shadow:0 0 35px #e3233555}
+.splash-copy p{font:800 clamp(10px,1.4vw,14px) 'Barlow Condensed';letter-spacing:3px;color:#c6cfdd;margin:0 0 22px}
+.splash-play{min-width:190px;padding:13px 28px;background:linear-gradient(110deg,#f3c24b,#e32335);border:0;border-radius:4px;font:900 24px 'Barlow Condensed';letter-spacing:4px;box-shadow:0 8px 35px #e3233544}
+.splash-copy>small{display:block;margin-top:12px;color:#818b9a;font:700 9px 'Barlow Condensed';letter-spacing:2px}
+.splash-art{height:min(66vh,520px);min-height:260px;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 55%,#4c2530aa,transparent 53%)}
+.splash-light{position:absolute;top:-20%;left:18%;width:65%;height:85%;background:linear-gradient(110deg,transparent,#e9f1ff16,transparent);transform:skew(-18deg);filter:blur(12px)}
+.fighter-shadow{position:absolute;bottom:12%;left:50%;width:220px;height:390px;transform:translateX(-50%);filter:drop-shadow(0 10px 35px #000)}
+.fighter-shadow i{position:absolute;display:block;background:linear-gradient(100deg,#11151d,#343d4a 50%,#10131b);border:1px solid #78869a44}
+.fighter-shadow .head{width:82px;height:95px;border-radius:48% 48% 42% 42%;left:69px;top:4px}
+.fighter-shadow .body{width:145px;height:180px;border-radius:42% 42% 24% 24%;left:37px;top:88px;transform:skew(-5deg)}
+.fighter-shadow .arm{width:48px;height:150px;border-radius:28px;top:94px;transform-origin:top}
+.fighter-shadow .a1{left:27px;transform:rotate(27deg)}.fighter-shadow .a2{right:18px;transform:rotate(-42deg)}
+.fighter-shadow .glove{width:68px;height:67px;border-radius:42%;background:linear-gradient(135deg,#f04452,#851d2b);border:3px solid #ff8b91;z-index:2}
+.fighter-shadow .g1{left:0;top:205px}.fighter-shadow .g2{right:-8px;top:190px}
+.fighter-shadow .leg{width:58px;height:165px;top:244px;border-radius:28px;transform-origin:top}
+.fighter-shadow .l1{left:57px;transform:rotate(7deg)}.fighter-shadow .l2{right:47px;transform:rotate(-9deg)}
+.splash-ring{position:absolute;bottom:8%;width:100%;height:28%;border:5px solid #aab8ce55;transform:perspective(280px) rotateX(62deg);box-shadow:0 0 35px #e3233533,inset 0 0 25px #ffffff20}
+.splash-round{position:absolute;right:2%;top:8%;font:800 11px 'Barlow Condensed';letter-spacing:3px;color:#d1d7e1;text-align:center}.splash-round strong{font-size:42px;color:var(--gold)}
+/* Compact every menu screen so controls remain visible without page scrolling */
+.screen{height:100svh;min-height:0;overflow:hidden;display:none;flex-direction:column}
+.screen.active{display:flex}
+.screen>.menu-layout{width:min(100%,1120px);margin:auto}
+.topbar{flex:0 0 auto}
+.heading{flex:0 0 auto}
+#home .menu-layout{max-width:900px;margin:auto}
+#home .menu-list{max-width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#home .menu-list>.menu-item{min-height:clamp(58px,9vh,76px)}
+#home .hub-grid{grid-column:1/-1;max-width:none;margin-top:2px}
+#home .career-strip{max-width:none}
+#settings .two-col{flex:1;min-height:0;align-items:stretch}
+#settings .two-col>.panel{min-height:0}
+#settings .two-col>.panel:last-child{display:flex;flex-direction:column;justify-content:center}
+#venue .two-col{flex:1;min-height:0}
+#venue .two-col>div:first-child{display:flex;flex-direction:column;justify-content:center}
+#venue .two-col>.panel{min-height:0}
+#fighters .panel,#opponent .panel{flex:1;min-height:0;display:flex;flex-direction:column}
+#fighters .fighter-grid,#opponent .fighter-grid{flex:1;min-height:0;grid-template-columns:repeat(5,minmax(0,1fr));align-content:center;gap:7px}
+#fighters .fighter,#opponent .fighter{min-width:0}
+#fighters .portrait,#opponent .portrait{height:clamp(42px,7vh,70px)}
+#fighters .row,#opponent .row{flex:0 0 auto}
+#shorts .two-col{flex:1;min-height:0;align-items:center}
+#shorts .two-col>.panel{min-height:0}
+#event .fighter-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#event .portrait{height:clamp(40px,6vh,60px)}
+#bracket .bracket{flex:1;min-height:0}
+#upgrade .two-col,#shop .two-col,#records .two-col{flex:1;min-height:0}
+#upgrade .panel,#shop .panel,#records .panel{min-height:0}
+#shop .shop-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+#shop .shop-item{padding:8px}
+#shop .shop-icon{font-size:25px}
+#shop .shop-item b{font-size:15px;margin:2px}
+#shop .shop-item small{font-size:9px;min-height:18px}
+#shop .shop-item button{margin-top:5px;padding:5px;font-size:11px}
+#records .record-grid{margin:6px 0 8px}
+#records .record-stat{padding:7px}
+#records .record-stat b{font-size:20px}
+#records .mission,#records .achievement{padding:5px 0}
+#records .mission b,#records .achievement b{font-size:14px}
+@media(max-width:800px){
+ .splash-main{grid-template-columns:1fr 1fr;gap:0}
+ .splash-copy h1{font-size:clamp(48px,11vw,76px)}
+ .splash-art{height:58vh;min-height:220px}
+ .fighter-shadow{transform:translateX(-50%) scale(.78);transform-origin:bottom center}
+ .splash-top,.splash-bottom{font-size:8px;letter-spacing:1.5px}
+ #home .menu-list{grid-template-columns:1fr}
+ #home .menu-item{min-height:clamp(48px,7vh,60px)}
+ #home .hub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #home .hub-tile{min-height:45px}
+ #home .career-strip{padding:7px 9px}
+ #settings .two-col{grid-template-columns:1fr}
+ #settings .two-col>.panel:last-child{display:none}
+ #settings .field{margin:clamp(2px,.45vh,5px) 0}
+ #settings .field label{width:78px;flex-basis:78px;font-size:10px}
+ #settings .field .choices button{padding:5px 7px;font-size:11px}
+ #settings .panel>.red{margin-top:6px!important;padding:7px}
+ #venue .two-col{grid-template-columns:1fr}
+ #venue .two-col>.panel{display:none}
+ #venue .venue-card{min-height:clamp(48px,7vh,58px);padding:7px 10px}
+ #venue .venue-card b{font-size:19px}
+ #venue .venue-card span{font-size:9px}
+ #fighters .fighter-grid,#opponent .fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #fighters .portrait,#opponent .portrait{height:clamp(34px,5.2vh,52px)}
+ #fighters .fighter-info,#opponent .fighter-info{padding:4px}
+ #fighters .fighter-info b,#opponent .fighter-info b{font-size:11px}
+ #fighters .fighter-info small,#opponent .fighter-info small{font-size:7px}
+ #fighters .row,#opponent .row{margin-top:6px!important}
+ #fighters .row button,#opponent .row button{padding:6px 8px;font-size:12px}
+ #shorts .two-col{grid-template-columns:1fr}
+ #shorts .two-col>.panel:last-child{display:none}
+ #shorts .panel{padding:10px}
+ #shorts .choices{gap:5px;margin:7px 0!important}
+ #shorts .choices button{padding:6px 8px;font-size:12px}
+ #shorts .panel button.red{margin-top:7px!important;padding:8px}
+ #event .fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #shop .shop-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #records .two-col{grid-template-columns:1fr 1fr;gap:7px}
+ #records .panel{padding:8px}
+}
+@media(max-width:420px){
+ .splash-main{grid-template-columns:1.1fr .9fr}
+ .splash-copy h1{font-size:clamp(42px,12vw,58px)}
+ .splash-copy p{font-size:9px;letter-spacing:1px}
+ .splash-play{min-width:140px;padding:10px 15px;font-size:20px}
+ .splash-art{min-height:190px}
+ .fighter-shadow{transform:translateX(-50%) scale(.58)}
+ #home .menu-item{min-height:47px}
+ #home .menu-item strong{font-size:23px}
+ #home .hub-grid{gap:4px}
+ #home .hub-tile b{font-size:12px}
+ #home .hub-tile small{font-size:7px}
+ #records .two-col{grid-template-columns:1fr 1fr}
+}
+@media(max-height:700px){
+ .screen{padding-top:5px;padding-bottom:5px}
+ .topbar{margin-bottom:2px;min-height:28px}
+ .heading{font-size:clamp(21px,3vh,30px);margin:2px 0 5px}
+ .career-strip{padding:5px 8px;margin-bottom:4px}
+ #home .menu-list{gap:4px}
+ #home .menu-item{min-height:44px;padding:4px 10px}
+ #home .hub-tile{min-height:39px;padding:5px}
+ #fighters .fighter-grid,#opponent .fighter-grid{gap:4px}
+ #fighters .portrait,#opponent .portrait{height:36px}
+ #fighters .fighter-info b,#opponent .fighter-info b{font-size:10px}
+ #records .record-stat{padding:5px}
+}
+\n</style>
 </head>
 <body>
-<section id="home" class="screen active">
+<section id="splash" class="screen active">
+ <div class="splash-noise"></div><div class="splash-top"><span>RODOK SPORTS PRESENTS</span><span>SEASON 01 · 2026</span></div>
+ <div class="splash-main"><div class="splash-copy"><div class="eyebrow">THE ULTIMATE BOXING EXPERIENCE</div><h1>RODOK<br><em>BOXING</em><br>CHAMPIONS</h1><p>MASUK KE RING. BERTARUNG. JADI LEGENDA.</p><button class="splash-play" onclick="show('home')">▶ &nbsp; PLAY</button><small>PRESS PLAY TO ENTER THE GAME</small></div><div class="splash-art" aria-hidden="true"><div class="splash-light"></div><div class="fighter-shadow"><i class="head"></i><i class="body"></i><i class="arm a1"></i><i class="arm a2"></i><i class="glove g1"></i><i class="glove g2"></i><i class="leg l1"></i><i class="leg l2"></i></div><div class="splash-ring"></div><b class="splash-round">ROUND<br><strong>01</strong></b></div></div>
+ <div class="splash-bottom"><span>RODOK ARENA</span><span>FIGHT WITH HONOR</span><span>© RODOK BOXING CHAMPIONS</span></div>
+</section>
+\n<section id="home" class="screen">
  <div class="topbar"><button class="back" onclick="notify('Kamu berada di menu utama')">‹ Kembali</button><div class="top-spacer"></div><button class="gold" onclick="show('settings')">⚙ Pengaturan</button></div>
  <div class="menu-layout"><div class="eyebrow">RODOK BOXING CHAMPIONS</div><h1 class="heading">Pilih Mode</h1><div class="panel career-strip"><div><small>KARIER PETINJU</small><h2 id="careerRank">ROOKIE</h2><p id="careerSummary">0 MENANG · 0 KALAH · 0 KO</p></div><div class="career-cash"><small>DOMPET</small><b id="careerCash">0</b> <span>RC</span></div><button onclick="showCareer()">STATISTIK</button></div><div class="menu-list">
   <button class="menu-item" onclick="show('matchType')"><span class="menu-num">01</span><span><small>LAGA BEBAS</small><strong>PLAY</strong></span><span class="top-spacer">›</span></button>
@@ -243,7 +381,7 @@ state.progress=loadProgress();
 function saveProgress(){try{localStorage.setItem('rodokProgress',JSON.stringify(state.progress))}catch(e){}}
 function fighterData(name){if(!state.progress.fighters[name])state.progress.fighters[name]={power:0,speed:0,defense:0,stamina:0,xp:0};return state.progress.fighters[name]}
 function saveCareer(){try{localStorage.setItem('rodokCareer',JSON.stringify(state.career))}catch(e){}paintCareer()}function paintCareer(){const x=state.career,rank=x.wins>=30?'LEGEND':x.wins>=15?'CHAMPION':x.wins>=7?'CONTENDER':x.wins>=3?'PROSPECT':'ROOKIE';const a=document.getElementById('careerRank'),b=document.getElementById('careerSummary'),d=document.getElementById('careerCash');if(a)a.textContent=rank;if(b)b.textContent=x.wins+' MENANG · '+x.losses+' KALAH · '+x.kos+' KO';if(d)d.textContent=x.coins}function showCareer(){openRecords()}paintCareer();
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='fightScreen')initArena();}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='fightScreen')initArena();if(id==='home')paintCareer();}
 window.show=show;
 function notify(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>t.classList.remove('show'),1800)}window.notify=notify;function commentate(s){try{if(!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(s);u.lang='id-ID';u.rate=1.03;u.pitch=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function card(n,selected,fn){const b=document.createElement('button');b.className='fighter'+(selected?' selected':'');b.innerHTML='<div class="portrait">🥊</div><div class="fighter-info"><b>'+n+'</b><small>61 KG · 170 CM</small></div>';b.onclick=fn;return b}
