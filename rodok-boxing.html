@@ -2,13 +2,13 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#080a10">
 <title>RODOK BOXING CHAMPIONS</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap');
 :root{--red:#e32335;--blue:#2864e8;--gold:#f4b936;--green:#23c889;--ink:#080a10;--panel:rgba(10,13,21,.91);--line:rgba(255,255,255,.16);--muted:#9ba1ad}
-*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#080a10;color:#f8f7f4;font-family:Inter,Arial,sans-serif}body{overflow-x:hidden}
+*{box-sizing:border-box;touch-action:manipulation}html,body{margin:0;width:100%;min-height:100%;background:#080a10;color:#f8f7f4;font-family:Inter,Arial,sans-serif;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:pan-y}body{overflow-x:hidden}#fightScreen,#arena,.fight-controls,.stick,.action-pad{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,input{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:rgba(255,255,255,.055);border-radius:10px;padding:12px 17px;font-family:'Barlow Condensed',sans-serif;font-size:19px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;transition:.18s}button:hover{filter:brightness(1.18);transform:translateY(-1px)}button:disabled{opacity:.35;cursor:not-allowed;transform:none}
 h1,h2,h3,p{margin:0}.condensed{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:2px}.eyebrow{font:800 13px 'Barlow Condensed';letter-spacing:3px;color:var(--gold);text-transform:uppercase}.screen{display:none;min-height:100vh;position:relative;padding:24px clamp(16px,5.4vw,100px) 34px;overflow:hidden;background:radial-gradient(ellipse at 80% 25%,rgba(24,70,153,.3),transparent 40%),radial-gradient(ellipse at 5% 5%,rgba(143,15,25,.36),transparent 42%),linear-gradient(135deg,#08090e,#11131a 55%,#07090e)}
 .screen.active{display:block}.screen:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.15;background:repeating-linear-gradient(0deg,transparent 0 42px,rgba(255,255,255,.09) 43px 44px)}
@@ -565,6 +565,11 @@ function initArena(){
   const shakeLeft=(state.cameraShakeUntil||0)-t,shake=shakeLeft>0?(state.cameraShakePower||.06)*(shakeLeft/190):0;
   camera.position.x+=Math.sin(t*.095)*shake;camera.position.y=7.2+Math.cos(t*.12)*shake*.55;
   camera.lookAt(midX*.18,1.45,midZ*.12);
+  // Kedua petarung selalu menghadap lawan, termasuk saat berpindah sisi atau berputar.
+  const faceAngle=(from,to)=>Math.atan2(to.position.x-from.position.x,to.position.z-from.position.z);
+  const smoothFace=(fighter,target)=>{let delta=Math.atan2(Math.sin(target-fighter.root.rotation.y),Math.cos(target-fighter.root.rotation.y));fighter.root.rotation.y+=delta*Math.min(1,dt*10)};
+  smoothFace(red,faceAngle(red.root,blue.root));
+  smoothFace(blue,faceAngle(blue.root,red.root));
   for(const f of [red,blue]){if(f.down){f.root.position.y=-.42;continue}
    const moved=Math.hypot(f.root.position.x-f.lastX,f.root.position.z-f.lastZ);f.walk=Math.min(1,moved/(Math.max(dt,.001)*2.5));f.lastX=f.root.position.x;f.lastZ=f.root.position.z;f.phase+=dt*(2.2+f.walk*8);
    const elapsed=(performance.now()-f.actionTime)/1000,duration=f.actionDuration||.62,active=elapsed<duration,progress=Math.min(1,elapsed/duration),wave=active?Math.sin(progress*Math.PI):0;
@@ -586,6 +591,15 @@ function initArena(){
  requestAnimationFrame(loop);
  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 }
+
+// Cegah pinch zoom, double-tap zoom, dan zoom dengan Ctrl/trackpad pada halaman game.
+document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gesturechange',e=>e.preventDefault(),{passive:false});
+document.addEventListener('gestureend',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+
 const stick=document.getElementById('stick');let dragging=false;stick.addEventListener('pointerdown',e=>{dragging=true;stick.setPointerCapture(e.pointerId)});stick.addEventListener('pointermove',e=>{if(!dragging)return;const r=stick.getBoundingClientRect();const dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2),len=Math.hypot(dx,dy),scale=len>1?1/len:1;state.move={x:dx*scale,y:dy*scale};const knob=document.getElementById('stickKnob');if(knob)knob.style.transform='translate(calc(-50% + '+(dx*34)+'px),calc(-50% + '+(dy*34)+'px))'});const stopStick=()=>{dragging=false;state.move={x:0,y:0};const knob=document.getElementById('stickKnob');if(knob)knob.style.transform='translate(-50%,-50%)'};stick.addEventListener('pointerup',stopStick);stick.addEventListener('pointercancel',stopStick);window.addEventListener('keydown',e=>{if(!document.getElementById('fightScreen').classList.contains('active'))return;const k=e.key.toLowerCase();if(k==='a'||k==='arrowleft')state.move.x=-1;if(k==='d'||k==='arrowright')state.move.x=1;if(k==='w'||k==='arrowup')state.move.y=-1;if(k==='s'||k==='arrowdown')state.move.y=1});window.addEventListener('keyup',e=>{if(['a','d','w','s','arrowleft','arrowright','arrowup','arrowdown'].includes(e.key.toLowerCase()))state.move={x:0,y:0}});window.addEventListener('blur',()=>{state.move={x:0,y:0};dragging=false});
 </script>
 </body>
