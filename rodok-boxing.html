@@ -152,7 +152,10 @@ html,body{height:100%;overscroll-behavior:none}
 #fightScreen{background:#070910}#arena{touch-action:none}
 @media(max-width:800px){.fight-controls{bottom:max(10px,env(safe-area-inset-bottom))}.stick{width:100px;height:100px}.action-pad{grid-template-columns:repeat(4,52px);gap:4px}.action-pad button{height:48px;font-size:10px;border-width:2px}}
 
-/* Komentator sekarang berupa suara, bukan tulisan di layar */\n.commentary-box{display:none!important}\n\n/* INTRO SPLASH + FIT-TO-SCREEN MENU REFINEMENT */
+/* Komentator sekarang berupa suara, bukan tulisan di layar */
+.commentary-box{display:none!important}
+
+/* INTRO SPLASH + FIT-TO-SCREEN MENU REFINEMENT */
 #splash{isolation:isolate;justify-content:space-between;padding:clamp(14px,3vh,30px) clamp(16px,5vw,76px);background:radial-gradient(ellipse at 72% 45%,#24334b 0%,#101722 32%,#080a10 72%);overflow:hidden}
 .splash-noise{position:absolute;inset:0;z-index:-1;opacity:.16;background:repeating-linear-gradient(115deg,transparent 0 48px,#ffffff18 49px,#ffffff18 50px)}
 .splash-top,.splash-bottom{display:flex;justify-content:space-between;gap:12px;color:#aeb8c8;font:800 10px 'Barlow Condensed';letter-spacing:2.5px}
@@ -284,13 +287,15 @@ html,body{height:100%;overscroll-behavior:none}
  #fighters .fighter-info b,#opponent .fighter-info b{font-size:10px}
  #records .record-stat{padding:5px}
 }
-\n</style>
+
+</style>
 </head>
 <body>
 <section id="splash" class="screen active" aria-label="Halaman awal">
  <button class="splash-play" onclick="show('home')">PLAY</button>
 </section>
-\n<section id="home" class="screen">
+
+<section id="home" class="screen">
  <div class="topbar"><button class="back" onclick="show('splash')">‹ Kembali</button><div class="top-spacer"></div><button onclick="show('controlLayout')">☷ Atur Kontrol</button><button class="gold" onclick="show('settings')">⚙ Pengaturan</button></div>
  <div class="menu-layout"><div class="eyebrow">RODOK BOXING CHAMPIONS</div><h1 class="heading">Pilih Mode</h1><div class="panel career-strip"><div><small>KARIER PETINJU</small><h2 id="careerRank">ROOKIE</h2><p id="careerSummary">0 MENANG · 0 KALAH · 0 KO</p></div><div class="career-cash"><small>DOMPET</small><b id="careerCash">0</b> <span>RC</span></div><button onclick="showCareer()">STATISTIK</button></div><div class="menu-list">
   <button class="menu-item" onclick="show('matchType')"><span class="menu-num">01</span><span><small>LAGA BEBAS</small><strong>PLAY</strong></span><span class="top-spacer">›</span></button>
@@ -676,7 +681,8 @@ function initArena(){
   const arms=[],forearms=[],legs=[],shins=[];
   for(const s of [-1,1]){const shoulder=new THREE.Group();shoulder.position.set(s*.39,2.34,0);root.add(shoulder);part(shoulder,new THREE.SphereGeometry(.16,18,14),highlight,[0,0,0],[1,1.02,1]);part(shoulder,new THREE.CapsuleGeometry(.105,.32,5,12),muscle,[0,-.27,.015]);const elbow=new THREE.Group();elbow.position.set(0,-.49,.025);shoulder.add(elbow);part(elbow,new THREE.SphereGeometry(.12,14,12),skin,[0,0,0]);part(elbow,new THREE.CapsuleGeometry(.115,.28,5,12),highlight,[0,-.18,.015]);part(elbow,new THREE.CylinderGeometry(.12,.14,.09,14),glove,[0,-.35,.03]);part(elbow,new THREE.SphereGeometry(.16,18,14),glove,[0,-.49,.12],[1,1.02,1.08]);part(elbow,new THREE.BoxGeometry(.22,.13,.22),glove,[0,-.55,.13]);arms.push(shoulder);forearms.push(elbow);
    const hip=new THREE.Group();hip.position.set(s*.18,1.08,0);root.add(hip);part(hip,new THREE.CapsuleGeometry(.135,.42,5,12),muscle,[0,-.28,0]);const knee=new THREE.Group();knee.position.set(0,-.56,.015);hip.add(knee);part(knee,new THREE.SphereGeometry(.13,14,12),skin,[0,0,.015]);part(knee,new THREE.CapsuleGeometry(.105,.38,5,12),highlight,[0,-.27,0]);part(knee,new THREE.BoxGeometry(.28,.13,.43),boot,[0,-.52,.12]);part(knee,new THREE.BoxGeometry(.29,.055,.45),glove,[0,-.44,.12]);legs.push(hip);shins.push(knee)}
-  if(isRef){const stripeMat=new THREE.MeshStandardMaterial({color:0xf0f0e8,roughness:.72});for(let k=-2;k<=2;k++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.075,.62,.018),stripeMat);stripe.position.set(k*.105,2.04,.255);root.add(stripe)}const whistle=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),new THREE.MeshStandardMaterial({color:0xd8b45b,metalness:.65,roughness:.25}));whistle.position.set(.02,2.48,.26);root.add(whistle)}\n  return {root,arms,forearms,legs,shins,head,side,isRef,phase:Math.random()*6,action:'IDLE',actionTime:0,walk:0,lastX:x,lastZ:root.position.z,down:false,kickLeg:1};
+  if(isRef){const stripeMat=new THREE.MeshStandardMaterial({color:0xf0f0e8,roughness:.72});for(let k=-2;k<=2;k++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.075,.62,.018),stripeMat);stripe.position.set(k*.105,2.04,.255);root.add(stripe)}const whistle=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),new THREE.MeshStandardMaterial({color:0xd8b45b,metalness:.65,roughness:.25}));whistle.position.set(.02,2.48,.26);root.add(whistle)}
+  return {root,arms,forearms,legs,shins,head,side,isRef,phase:Math.random()*6,action:'IDLE',actionTime:0,walk:0,lastX:x,lastZ:root.position.z,down:false,kickLeg:1};
  }
  const red=fighter(-2.15,'red'),blue=fighter(2.15,'blue'),ref=fighter(0,'ref',true);ref.root.scale.set(.88,.96,.88);ref.root.position.set(0,0,-1.55);
  state.renderer=renderer;state.scene=scene;state.camera=camera;state.fighters={red,blue,ref};state.playerMesh=state.corner==='red'?red.root:blue.root;state.opponentMesh=state.corner==='red'?blue.root:red.root;
