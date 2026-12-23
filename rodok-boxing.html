@@ -21,6 +21,110 @@ h1,h2,h3,p{margin:0}.condensed{font-family:'Barlow Condensed',sans-serif;text-tr
 .fight-controls{position:absolute;inset:auto 18px 18px;display:flex;justify-content:space-between;align-items:end;gap:12px}.stick{width:140px;height:140px;border-radius:50%;border:3px solid #ffffff66;background:#111a;position:relative;pointer-events:auto;touch-action:none}.stick:after{content:"";position:absolute;width:55px;height:55px;border-radius:50%;background:#b7c2d1aa;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 20px #fff5}.action-pad{display:grid;grid-template-columns:repeat(3,minmax(66px,94px));gap:8px;pointer-events:auto}.action-pad button{border-radius:50%;height:82px;padding:4px;font-size:15px;background:#171d2aee;border:3px solid #78c9ff}.action-pad button.hit{border-color:#ff6975}.action-pad button.kick{border-color:var(--gold)}.action-pad button.guard{border-color:#67baff}.fight-bottom{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);pointer-events:auto}.fight-bottom button{background:#151923dd}
 .toast{position:fixed;z-index:20;left:50%;bottom:24px;transform:translateX(-50%);background:#202633;border:1px solid #ffffff33;padding:12px 20px;border-radius:10px;display:none} .toast.show{display:block}.impact-flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,255,255,.28),transparent 55%);transition:opacity .08s}.impact-flash.on{opacity:1} .career-strip{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 20px;max-width:790px}.career-strip small{color:var(--gold);font:800 12px 'Barlow Condensed';letter-spacing:2px}.career-strip h2{font:900 25px 'Barlow Condensed'}.career-strip p{color:var(--muted);font-size:12px}.career-cash{margin-left:auto}.career-cash b{font:900 26px 'Barlow Condensed';color:var(--gold)}.result-overlay{display:none;position:absolute;inset:0;z-index:10;place-items:center;background:#05070bdc;backdrop-filter:blur(8px);pointer-events:auto}.result-overlay.show{display:grid}.result-card{width:min(92%,430px);padding:28px;border:1px solid #ffffff44;border-top:5px solid var(--gold);border-radius:18px;background:#121722;text-align:center;box-shadow:0 20px 70px #000b}.result-card h2{font:900 48px 'Barlow Condensed';margin:12px 0}.result-card p{color:#c3cad5;margin-bottom:15px}.reward-line{color:var(--gold);font:800 18px 'Barlow Condensed';margin:12px}.result-card .row{justify-content:center}.pause-button{position:absolute;z-index:5;right:15px;top:145px;pointer-events:auto;background:#111a;border-color:#ffffff55}.fight-status{position:absolute;top:132px;left:50%;transform:translateX(-50%);padding:7px 14px;border-radius:20px;background:#080a10bb;border:1px solid #ffffff33;color:#f4b936;font:800 13px 'Barlow Condensed';letter-spacing:2px;white-space:nowrap}
 @media(max-width:800px){.career-strip{flex-wrap:wrap}.career-cash{margin-left:0}.result-card{padding:20px}.two-col{grid-template-columns:1fr}.menu-item strong{font-size:29px}.bracket{grid-template-columns:1fr 1fr}.field{align-items:flex-start;flex-direction:column}.field label{width:auto}.hud-card{width:39%;padding:8px}.timer{top:78px}.fight-controls{inset:auto 10px 12px}.stick{width:105px;height:105px}.action-pad{grid-template-columns:repeat(3,62px);gap:5px}.action-pad button{height:60px;font-size:12px}.fight-bottom{bottom:132px}.screen{padding:16px 14px 28px}}
+
+/* === COMPACT RESPONSIVE MENU PATCH === */
+html,body{height:100%;overscroll-behavior:none}
+.screen{height:100svh;min-height:0;padding:clamp(8px,1.8vh,18px) clamp(10px,3vw,44px);overflow:hidden}
+.screen.active{display:block}
+.topbar{gap:10px;margin-bottom:clamp(6px,1.2vh,12px);min-height:34px}
+.topbar button{padding:7px 12px;font-size:16px}
+.brand{font-size:clamp(18px,2.2vw,28px)}
+.heading{font-size:clamp(24px,3.4vw,40px);margin:4px 0 10px;letter-spacing:3px}
+.menu-layout{margin:clamp(4px,1vh,10px) auto;max-width:1120px}
+.menu-list{gap:6px;max-width:900px}
+.menu-item{min-height:clamp(54px,8.5vh,70px);padding:6px 15px;gap:12px}
+.menu-item strong{font-size:clamp(23px,3vw,31px)}
+.menu-item small{font-size:11px;letter-spacing:2px}
+.menu-num{font-size:17px}
+.panel{padding:clamp(10px,1.5vh,16px);border-radius:13px}
+.career-strip{margin-bottom:clamp(7px,1.3vh,14px);padding:9px 12px;gap:9px}
+.career-strip h2{font-size:21px}
+.career-strip p,.career-strip small{font-size:10px}
+.career-cash b{font-size:21px}
+.career-strip button{padding:7px 10px;font-size:15px}
+.field{margin:clamp(4px,.7vh,8px) 0;gap:7px}
+.field label{font-size:13px}
+.field .choices button,.choices .choice{padding:7px 11px;font-size:15px}
+.two-col{gap:12px}
+.venue-card{min-height:65px;padding:9px 13px;margin:4px 0}
+.venue-card b{font-size:23px}
+.venue-card span{font-size:11px}
+.fighter-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:7px}
+.fighter{border-radius:9px}
+.portrait{height:76px;font-size:36px}
+.fighter-info{padding:6px}
+.fighter-info b{font-size:15px}
+.fighter-info small{font-size:9px}
+#fighters .panel,#opponent .panel,#event .panel{padding:10px}
+#fighters .row,#opponent .row,#event .row{margin-top:8px!important}
+#fighters .heading,#opponent .heading{margin-bottom:8px}
+#shorts .panel{padding:12px}
+#shorts .choices{margin:7px 0!important}
+#shorts .choices button{padding:7px 10px;font-size:15px}
+#shorts .two-col>div:last-child>div:first-child{font-size:58px!important}
+.bracket{gap:7px}
+.round-col{gap:8px}
+.bout{min-height:48px;padding:7px;font-size:14px}
+#bracket .panel{padding:12px}
+#bracket .heading{margin-bottom:8px}
+@media(max-width:800px){
+ .screen{padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+ .topbar{margin-bottom:5px}
+ .two-col{grid-template-columns:1fr;gap:8px}
+ .two-col>.panel{min-height:0}
+ .menu-layout{margin:4px auto}
+ .menu-item{min-height:58px}
+ .menu-item strong{font-size:25px}
+ .career-strip{margin-bottom:8px}
+ .field{flex-direction:row;align-items:center}
+ .field label{width:92px;flex:0 0 92px;font-size:11px}
+ .choices{gap:5px}
+ .choices button{padding:6px 8px;font-size:13px}
+ .fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .portrait{height:62px;font-size:29px}
+ .fighter-info b{font-size:13px}
+ .fighter-info small{font-size:8px}
+ #fighters .row>div{font-size:11px}
+ #fighters .row button,#opponent .row button{padding:7px 10px;font-size:15px}
+ #venue .two-col>div:last-child{display:none}
+ #venue .venue-card{min-height:56px}
+ #venue .venue-card b{font-size:20px}
+ #settings .two-col>div:last-child{display:none}
+ #settings .panel{padding:9px}
+ #settings .heading{margin-bottom:5px}
+ #settings .field{margin:4px 0}
+ #settings .field label{width:80px;flex-basis:80px}
+ #settings .field .choices button{padding:5px 7px;font-size:12px}
+ #settings .red{margin-top:7px!important;padding:8px}
+ #event .panel>p{font-size:11px;line-height:1.35}
+ #event .fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #bracket .bracket{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ #bracket .bout{font-size:10px;padding:5px;min-height:40px}
+ #bracket .row button{font-size:13px;padding:7px 9px}
+}
+@media(max-width:420px){
+ .brand{font-size:17px}
+ .topbar{gap:6px}
+ .topbar button{font-size:13px;padding:6px 8px}
+ .heading{font-size:25px;letter-spacing:2px}
+ .fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .portrait{height:54px;font-size:26px}
+ .fighter-info b{font-size:11px}
+ .fighter-info small{font-size:7px}
+ #settings .field label{width:68px;flex-basis:68px}
+ #settings .field .choices button{font-size:11px;padding:5px 6px}
+}
+@media(max-height:700px){
+ .screen{padding-top:6px;padding-bottom:6px}
+ .topbar{margin-bottom:3px}
+ .heading{margin:2px 0 6px}
+ .career-strip{padding:6px 9px;margin-bottom:5px}
+ .menu-item{min-height:49px}
+ .panel{padding:8px}
+ .field{margin:3px 0}
+ .portrait{height:52px}
+}
+
 </style>
 </head>
 <body>
