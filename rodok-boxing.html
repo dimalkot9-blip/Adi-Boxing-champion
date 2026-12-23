@@ -480,7 +480,7 @@ function initArena(){
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.setClearColor(0x080a10,1);
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x090b12);scene.fog=new THREE.Fog(0x090b12,22,48);
- const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,7.2,17);camera.lookAt(0,1.5,0);
+ const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,100);camera.position.set(0,5.35,9.4);camera.lookAt(0,1.45,0);
  scene.add(new THREE.HemisphereLight(0xd5e5ff,0x39251e,2.0));
  const key=new THREE.DirectionalLight(0xffe6cc,3.1);key.position.set(-5,12,8);key.castShadow=true;key.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);key.shadow.camera.left=-13;key.shadow.camera.right=13;key.shadow.camera.top=13;key.shadow.camera.bottom=-13;key.shadow.bias=-.00025;key.shadow.normalBias=.025;scene.add(key);
  const fill=new THREE.DirectionalLight(0xb8d1ff,1.05);fill.position.set(6,8,5);scene.add(fill);
@@ -560,28 +560,28 @@ function initArena(){
   const root=new THREE.Group();scene.add(root);root.position.set(x,0,isRef?-1.25:0);if(side==='blue')root.rotation.y=Math.PI;
   const skin=new THREE.MeshStandardMaterial({color:isRef?0x20242c:side==='red'?0x98674f:0xb67b5c,roughness:.72}),muscle=new THREE.MeshStandardMaterial({color:isRef?0x20242c:side==='red'?0xa8755b:0xc18a68,roughness:.68}),highlight=new THREE.MeshStandardMaterial({color:isRef?0x282d36:side==='red'?0xb9866c:0xd39a78,roughness:.7}),shorts=new THREE.MeshStandardMaterial({color:isRef?0x171a20:side==='red'?0x9f1d2b:0x174ba7,roughness:.8}),glove=new THREE.MeshStandardMaterial({color:isRef?0x111318:side==='red'?0xe02d3b:0x2868e7,roughness:.42}),boot=new THREE.MeshStandardMaterial({color:0x17191e,roughness:.85}),dark=new THREE.MeshStandardMaterial({color:0x211a18,roughness:.8}),white=new THREE.MeshStandardMaterial({color:0xf4eee2,roughness:.4});
   const part=(parent,geo,mat,pos,scale)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
-  part(root,new THREE.CylinderGeometry(.25,.31,.42,20),skin,[0,1.38,0]);part(root,new THREE.SphereGeometry(1,24,18),muscle,[0,1.78,0],[.39,.47,.28]);
+  part(root,new THREE.CylinderGeometry(.19,.23,.4,20),skin,[0,1.38,0]);part(root,new THREE.SphereGeometry(1,24,18),muscle,[0,1.78,0],[.32,.46,.245]);
   // Anatomi badan: dada, perut bersegmen, pinggang dan otot samping.
-  for(let i=0;i<4;i++)for(const s of [-1,1])part(root,new THREE.SphereGeometry(1,14,10),highlight,[s*.105,1.98-i*.15,.263],[.105,.062,.035]);
-  for(const s of [-1,1]){part(root,new THREE.SphereGeometry(1,16,12),muscle,[s*.34,1.72,.12],[.12,.27,.19]);part(root,new THREE.SphereGeometry(1,16,12),highlight,[s*.43,2.3,.015],[.18,.14,.23])}
-  part(root,new THREE.SphereGeometry(1,24,18),muscle,[0,2.13,0],[.57,.48,.32]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[-.25,2.28,.045],[.31,.22,.31]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[.25,2.28,.045],[.31,.22,.31]);part(root,new THREE.CylinderGeometry(.12,.14,.19,14),skin,[0,2.55,0]);part(root,new THREE.BoxGeometry(.78,.35,.5),shorts,[0,1.16,0]);part(root,new THREE.BoxGeometry(.8,.055,.51),glove,[0,1.34,0]);
+  for(let i=0;i<4;i++)for(const s of [-1,1])part(root,new THREE.SphereGeometry(1,14,10),highlight,[s*.082,1.98-i*.15,.226],[.082,.052,.028]);
+  for(const s of [-1,1]){part(root,new THREE.SphereGeometry(1,16,12),muscle,[s*.285,1.72,.1],[.095,.245,.15]);part(root,new THREE.SphereGeometry(1,16,12),highlight,[s*.35,2.3,.015],[.135,.12,.18])}
+  part(root,new THREE.SphereGeometry(1,24,18),muscle,[0,2.13,0],[.43,.45,.27]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[-.19,2.28,.045],[.235,.17,.25]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[.19,2.28,.045],[.235,.17,.25]);part(root,new THREE.CylinderGeometry(.12,.14,.19,14),skin,[0,2.55,0]);part(root,new THREE.BoxGeometry(.62,.32,.42),shorts,[0,1.16,0]);part(root,new THREE.BoxGeometry(.64,.05,.43),glove,[0,1.34,0]);
   const head=new THREE.Group();head.position.set(0,2.82,0);root.add(head);part(head,new THREE.SphereGeometry(.235,24,20),skin,[0,0,0],[.83,1,.78]);part(head,new THREE.SphereGeometry(.13,16,12),skin,[0,-.12,.12],[.82,.56,.7]);part(head,new THREE.SphereGeometry(.045,12,10),skin,[0,-.005,.185],[.65,.9,.8]);
   for(const s of [-1,1]){part(head,new THREE.SphereGeometry(.055,12,10),skin,[s*.2,-.005,0],[.65,1,.65]);part(head,new THREE.SphereGeometry(.035,10,8),white,[s*.075,.045,.178],[1,.75,.45]);part(head,new THREE.SphereGeometry(.018,8,8),dark,[s*.075,.045,.197]);part(head,new THREE.BoxGeometry(.09,.018,.025),dark,[s*.075,.095,.17])}
   part(head,new THREE.SphereGeometry(.035,10,8),highlight,[0,-.015,.235],[.7,.75,.65]);part(head,new THREE.SphereGeometry(.22,18,12),dark,[0,.17,-.025],[1,.42,.9]);
   part(head,new THREE.SphereGeometry(.035,10,8),skin,[0,-.075,.225],[.8,.55,.7]);part(head,new THREE.SphereGeometry(.025,8,8),dark,[0,-.145,.205],[1,.35,.35]);part(head,new THREE.BoxGeometry(.12,.025,.06),dark,[0,-.16,.18]);
   const arms=[],forearms=[],legs=[],shins=[];
-  for(const s of [-1,1]){const shoulder=new THREE.Group();shoulder.position.set(s*.49,2.34,0);root.add(shoulder);part(shoulder,new THREE.SphereGeometry(.205,18,14),highlight,[0,0,0],[1,1.05,1]);part(shoulder,new THREE.CapsuleGeometry(.135,.34,5,12),muscle,[0,-.27,.015]);const elbow=new THREE.Group();elbow.position.set(0,-.49,.025);shoulder.add(elbow);part(elbow,new THREE.SphereGeometry(.12,14,12),skin,[0,0,0]);part(elbow,new THREE.CapsuleGeometry(.115,.28,5,12),highlight,[0,-.18,.015]);part(elbow,new THREE.CylinderGeometry(.12,.14,.09,14),glove,[0,-.35,.03]);part(elbow,new THREE.SphereGeometry(.19,18,14),glove,[0,-.49,.12],[1,1.05,1.12]);part(elbow,new THREE.BoxGeometry(.22,.13,.22),glove,[0,-.55,.13]);arms.push(shoulder);forearms.push(elbow);
-   const hip=new THREE.Group();hip.position.set(s*.22,1.08,0);root.add(hip);part(hip,new THREE.CapsuleGeometry(.17,.42,5,12),muscle,[0,-.28,0]);const knee=new THREE.Group();knee.position.set(0,-.56,.015);hip.add(knee);part(knee,new THREE.SphereGeometry(.13,14,12),skin,[0,0,.015]);part(knee,new THREE.CapsuleGeometry(.125,.38,5,12),highlight,[0,-.27,0]);part(knee,new THREE.BoxGeometry(.28,.13,.43),boot,[0,-.52,.12]);part(knee,new THREE.BoxGeometry(.29,.055,.45),glove,[0,-.44,.12]);legs.push(hip);shins.push(knee)}
+  for(const s of [-1,1]){const shoulder=new THREE.Group();shoulder.position.set(s*.39,2.34,0);root.add(shoulder);part(shoulder,new THREE.SphereGeometry(.16,18,14),highlight,[0,0,0],[1,1.02,1]);part(shoulder,new THREE.CapsuleGeometry(.105,.32,5,12),muscle,[0,-.27,.015]);const elbow=new THREE.Group();elbow.position.set(0,-.49,.025);shoulder.add(elbow);part(elbow,new THREE.SphereGeometry(.12,14,12),skin,[0,0,0]);part(elbow,new THREE.CapsuleGeometry(.115,.28,5,12),highlight,[0,-.18,.015]);part(elbow,new THREE.CylinderGeometry(.12,.14,.09,14),glove,[0,-.35,.03]);part(elbow,new THREE.SphereGeometry(.16,18,14),glove,[0,-.49,.12],[1,1.02,1.08]);part(elbow,new THREE.BoxGeometry(.22,.13,.22),glove,[0,-.55,.13]);arms.push(shoulder);forearms.push(elbow);
+   const hip=new THREE.Group();hip.position.set(s*.18,1.08,0);root.add(hip);part(hip,new THREE.CapsuleGeometry(.135,.42,5,12),muscle,[0,-.28,0]);const knee=new THREE.Group();knee.position.set(0,-.56,.015);hip.add(knee);part(knee,new THREE.SphereGeometry(.13,14,12),skin,[0,0,.015]);part(knee,new THREE.CapsuleGeometry(.105,.38,5,12),highlight,[0,-.27,0]);part(knee,new THREE.BoxGeometry(.28,.13,.43),boot,[0,-.52,.12]);part(knee,new THREE.BoxGeometry(.29,.055,.45),glove,[0,-.44,.12]);legs.push(hip);shins.push(knee)}
   return {root,arms,forearms,legs,shins,side,phase:Math.random()*6,action:'IDLE',actionTime:0,walk:0,lastX:x,lastZ:root.position.z,down:false,kickLeg:1};
  }
  const red=fighter(-2.15,'red'),blue=fighter(2.15,'blue'),ref=fighter(0,'ref',true);
  state.renderer=renderer;state.scene=scene;state.camera=camera;state.fighters={red,blue,ref};state.playerMesh=state.corner==='red'?red.root:blue.root;state.opponentMesh=state.corner==='red'?blue.root:red.root;
  let last=0;
  function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.04)||0;last=t;
-  for(const s of crowd){const cheer=Math.sin(t*.003+s.phase),bob=Math.abs(cheer)*.018;s.person.position.y=s.y+bob;s.torso.rotation.z=Math.sin(t*.0018+s.phase)*.018;s.head.rotation.z=Math.sin(t*.0022+s.phase)*.045;if(s.mouth){const talking=(Math.sin(t*.006+s.phase*2)+Math.sin(t*.011+s.phase))*0.5;s.mouth.scale.y=.8+Math.max(0,talking)*5.5;s.mouth.position.y=.685+Math.max(0,talking)*.003}s.arms.forEach((a,i)=>{a.upper.rotation.z=a.side*(.06+Math.sin(t*.003+s.phase+i*2)*.16);a.fore.rotation.z=a.side*(.04+Math.max(0,cheer)*.12);a.upper.rotation.x=-.18+Math.cos(t*.0028+s.phase+i)*.06})}const midX=(red.root.position.x+blue.root.position.x)/2,midZ=(red.root.position.z+blue.root.position.z)/2;camera.position.x+=(midX*.22-camera.position.x)*.035;camera.position.z+=(17+midZ*.16-camera.position.z)*.035;
+  for(const s of crowd){const cheer=Math.sin(t*.003+s.phase),bob=Math.abs(cheer)*.018;s.person.position.y=s.y+bob;s.torso.rotation.z=Math.sin(t*.0018+s.phase)*.018;s.head.rotation.z=Math.sin(t*.0022+s.phase)*.045;if(s.mouth){const talking=(Math.sin(t*.006+s.phase*2)+Math.sin(t*.011+s.phase))*0.5;s.mouth.scale.y=.8+Math.max(0,talking)*5.5;s.mouth.position.y=.685+Math.max(0,talking)*.003}s.arms.forEach((a,i)=>{a.upper.rotation.z=a.side*(.06+Math.sin(t*.003+s.phase+i*2)*.16);a.fore.rotation.z=a.side*(.04+Math.max(0,cheer)*.12);a.upper.rotation.x=-.18+Math.cos(t*.0028+s.phase+i)*.06})}const midX=(red.root.position.x+blue.root.position.x)/2,midZ=(red.root.position.z+blue.root.position.z)/2;camera.position.x+=(midX*.22-camera.position.x)*.035;camera.position.z+=(9.4+midZ*.08-camera.position.z)*.045;
   const shakeLeft=(state.cameraShakeUntil||0)-t,shake=shakeLeft>0?(state.cameraShakePower||.06)*(shakeLeft/190):0;
-  camera.position.x+=Math.sin(t*.095)*shake;camera.position.y=7.2+Math.cos(t*.12)*shake*.55;
-  camera.lookAt(midX*.18,1.45,midZ*.12);
+  camera.position.x+=Math.sin(t*.095)*shake;camera.position.y=5.35+Math.cos(t*.12)*shake*.4;
+  camera.lookAt(midX*.12,1.38,midZ*.08);
   // Kedua petarung selalu menghadap lawan, termasuk saat berpindah sisi atau berputar.
   const faceAngle=(from,to)=>Math.atan2(to.position.x-from.position.x,to.position.z-from.position.z);
   const smoothFace=(fighter,target)=>{let delta=Math.atan2(Math.sin(target-fighter.root.rotation.y),Math.cos(target-fighter.root.rotation.y));fighter.root.rotation.y+=delta*Math.min(1,dt*10)};
@@ -766,5 +766,46 @@ html,body{margin:0;min-height:100%;overflow-x:hidden}
  #fightScreen .action-pad{grid-template-columns:repeat(4,40px)}
  #fightScreen .action-pad button{height:38px}
  #fightScreen .fight-bottom{bottom:4px;left:50%;transform:translateX(-50%)}
+}
+</style>
+<style>
+/* Responsive polish requested from the latest phone screenshots */
+#venue{overflow-y:auto!important;padding-bottom:10px!important}
+#venue .topbar{margin-bottom:4px!important;min-height:30px}
+#venue .heading{font-size:clamp(22px,3vw,34px)!important;margin:3px 0 7px!important}
+#venue .two-col{grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+#venue .two-col>div:last-child{display:none!important}
+#venue .venue-card{min-height:0!important;margin:3px 0!important;padding:8px 12px!important;border-left-width:5px!important;border-radius:9px!important}
+#venue .venue-card small{font-size:9px!important;letter-spacing:1.5px!important}
+#venue .venue-card b{font-size:clamp(17px,2.4vw,23px)!important;line-height:1.05}
+#venue .venue-card span{display:block;font-size:10px!important;line-height:1.15;margin-top:3px}
+#venue .two-col>div:first-child>.red{display:block;width:100%;margin:6px 0 0!important;padding:7px 10px!important;font-size:16px!important}
+#fightScreen .hud{left:1%;right:1%;gap:7px}
+#fightScreen .hud-card{width:calc(50% - 62px);min-width:0;padding:5px 7px;overflow:hidden}
+#fightScreen .hud-card .fighter-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#fightScreen .hud-card small{font-size:9px}
+#fightScreen .timer{min-width:78px;padding:4px 7px}
+#fightScreen .fight-controls{bottom:clamp(54px,8vh,82px)!important;left:12px!important;right:12px!important;align-items:flex-end}
+#fightScreen .stick{width:clamp(76px,10vw,100px)!important;height:clamp(76px,10vw,100px)!important;flex:0 0 auto}
+#fightScreen .action-pad{grid-template-columns:repeat(4,minmax(42px,58px))!important;gap:4px!important}
+#fightScreen .action-pad button{height:clamp(40px,5.6vw,52px)!important;font-size:clamp(9px,1vw,11px)!important}
+#fightScreen .fight-bottom{bottom:5px!important}
+#fightScreen .fight-status{top:clamp(72px,10vh,100px)!important}
+@media(max-width:800px){
+ #venue .two-col{grid-template-columns:1fr!important}
+ #venue .venue-card{padding:7px 10px!important}
+ #venue .venue-card b{font-size:19px!important}
+ #venue .venue-card span{font-size:9px!important}
+ #fightScreen .fight-controls{bottom:70px!important;left:12px!important;right:12px!important}
+ #fightScreen .stick{width:82px!important;height:82px!important}
+ #fightScreen .action-pad{grid-template-columns:repeat(4,44px)!important;gap:3px!important}
+ #fightScreen .action-pad button{height:42px!important;font-size:9px!important}
+ #fightScreen .fight-bottom{bottom:6px!important}
+}
+@media(max-height:520px){
+ #fightScreen .fight-controls{bottom:58px!important}
+ #fightScreen .stick{width:68px!important;height:68px!important}
+ #fightScreen .action-pad{grid-template-columns:repeat(4,39px)!important}
+ #fightScreen .action-pad button{height:36px!important}
 }
 </style>
