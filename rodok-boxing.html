@@ -379,7 +379,15 @@ state.progress=loadProgress();
 function saveProgress(){try{localStorage.setItem('rodokProgress',JSON.stringify(state.progress))}catch(e){}}
 function fighterData(name){if(!state.progress.fighters[name])state.progress.fighters[name]={power:0,speed:0,defense:0,stamina:0,xp:0};return state.progress.fighters[name]}
 function saveCareer(){try{localStorage.setItem('rodokCareer',JSON.stringify(state.career))}catch(e){}paintCareer()}function paintCareer(){const x=state.career,rank=x.wins>=30?'LEGEND':x.wins>=15?'CHAMPION':x.wins>=7?'CONTENDER':x.wins>=3?'PROSPECT':'ROOKIE';const a=document.getElementById('careerRank'),b=document.getElementById('careerSummary'),d=document.getElementById('careerCash');if(a)a.textContent=rank;if(b)b.textContent=x.wins+' MENANG · '+x.losses+' KALAH · '+x.kos+' KO';if(d)d.textContent=x.coins}function showCareer(){openRecords()}paintCareer();
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');if(id==='fightScreen')initArena();if(id==='home')paintCareer();}
+function show(id){
+ const target=document.getElementById(id);
+ if(!target)return;
+ document.querySelectorAll('.screen').forEach(s=>{s.classList.remove('active');s.setAttribute('aria-hidden','true')});
+ target.classList.add('active');target.setAttribute('aria-hidden','false');
+ window.scrollTo({top:0,left:0,behavior:'instant'});
+ if(id==='fightScreen')initArena();
+ if(id==='home')paintCareer();
+}
 window.show=show;
 function notify(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>t.classList.remove('show'),1800)}window.notify=notify;function commentate(s){try{if(!('speechSynthesis'in window))return;const u=new SpeechSynthesisUtterance(s);u.lang='id-ID';u.rate=1.03;u.pitch=.92;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function card(n,selected,fn){const b=document.createElement('button');b.className='fighter'+(selected?' selected':'');b.innerHTML='<div class="portrait">🥊</div><div class="fighter-info"><b>'+n+'</b><small>61 KG · 170 CM</small></div>';b.onclick=fn;return b}
@@ -523,38 +531,44 @@ const stick=document.getElementById('stick');let dragging=false;stick.addEventLi
 </body>
 </html>
 <style>
-/* Opening screen mengikuti banner PNG: PLAY berada di atas gambar, menu tampil sebagai layar terpisah. */
+/* Splash sebagai layar pembuka mandiri; layar lain benar-benar disembunyikan. */
 html,body{margin:0;min-height:100%;overflow-x:hidden}
 .screen{display:none}
 .screen.active{display:block}
 #splash{
- position:fixed!important;inset:0!important;z-index:9999;
- display:block!important;width:100vw;height:100vh;height:100dvh;min-height:0!important;
- margin:0;padding:0!important;overflow:hidden;
- background:#05070c url('./IMG_3369.png') center center / cover no-repeat!important;
+ position:fixed;inset:0;z-index:50;
+ display:none;width:100vw;height:100vh;height:100dvh;min-height:0;
+ margin:0;padding:0;overflow:hidden;
+ background:#05070c url('./IMG_3369.png') center center/cover no-repeat;
 }
+#splash.screen.active{display:block}
 #splash:before{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
- background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,transparent 26%,rgba(0,0,0,.08) 48%,rgba(0,0,0,.72) 100%);
+ background:linear-gradient(180deg,rgba(0,0,0,.22),transparent 28%,transparent 58%,rgba(0,0,0,.34));
 }
 #splash:after{
  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
- background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.22) 100%);
+ background:radial-gradient(ellipse at center,transparent 48%,rgba(0,0,0,.16) 100%);
 }
 #splash .splash-play{
- position:absolute;z-index:2;left:50%;top:69%;transform:translate(-50%,-50%);
- width:min(310px,42vw);min-width:180px;padding:16px 28px;
- border:3px solid #fff;border-radius:13px;
+ position:absolute;z-index:2;left:50%;top:77%;transform:translate(-50%,-50%);
+ width:min(270px,30vw);min-width:170px;padding:9px 22px;
+ border:2px solid #fff;border-radius:10px;
  background:linear-gradient(145deg,#ff344d,#c90027);color:#fff;
- font:italic 900 clamp(27px,4vw,44px) 'Barlow Condensed',sans-serif;
- letter-spacing:8px;text-align:center;
- box-shadow:0 12px 34px rgba(0,0,0,.42),0 0 22px rgba(255,35,65,.25);
+ font:italic 900 clamp(25px,3vw,34px) 'Barlow Condensed',sans-serif;
+ letter-spacing:7px;text-align:center;
+ box-shadow:0 8px 22px rgba(0,0,0,.36),0 0 16px rgba(255,35,65,.2);
+ transition:transform .16s ease,filter .16s ease;
 }
+#splash .splash-play:hover{filter:brightness(1.12);transform:translate(-50%,-50%) scale(1.025)}
 #splash .splash-play:active{transform:translate(-50%,-50%) scale(.97)}
 #splash .splash-play:focus-visible{outline:3px solid #ffd44d;outline-offset:5px}
 #home.screen.active{position:relative;min-height:100vh}
 @media(max-width:600px){
- #splash{background-position:center center!important}
- #splash .splash-play{top:69%;width:54vw;min-width:0;padding:12px 18px;letter-spacing:6px}
+ #splash{background-position:center center}
+ #splash .splash-play{top:77%;width:46vw;min-width:145px;padding:8px 14px;font-size:27px;letter-spacing:5px}
+}
+@media(max-height:480px){
+ #splash .splash-play{top:82%;padding:6px 18px;font-size:24px}
 }
 </style>
