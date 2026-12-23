@@ -580,7 +580,7 @@ function initArena(){
    }else if(f.action!=='IDLE')f.action='IDLE';
    if(state.guarding&&f===(state.corner==='red'?red:blue)){f.arms[0].rotation.x=-.72;f.arms[1].rotation.x=-.72;f.forearms[0].rotation.x=-.45;f.forearms[1].rotation.x=-.45;f.arms[0].rotation.z=.3;f.arms[1].rotation.z=-.3}
   }
-  if(state.move.x||state.move.y){const p=state.playerMesh;if(p){const stats=fighterData(state.player),speed=2.35+(stats.speed||0)*.12;const facing=state.corner==='blue'?-1:1;p.position.x=Math.max(-4.25,Math.min(4.25,p.position.x+state.move.x*facing*dt*speed));p.position.z=Math.max(-4,Math.min(4,p.position.z+state.move.y*facing*dt*speed))}}
+  if(state.move.x||state.move.y){const p=state.playerMesh;if(p){const stats=fighterData(state.player),speed=2.35+(stats.speed||0)*.12;const facing=state.corner==='blue'?-1:1;const forward=-state.move.y,strafe=state.move.x;p.position.x=Math.max(-4.25,Math.min(4.25,p.position.x+forward*facing*dt*speed));p.position.z=Math.max(-4,Math.min(4,p.position.z+strafe*facing*dt*speed))}}
   if(document.getElementById('fightScreen').classList.contains('active'))renderer.render(scene,camera);
  }
  requestAnimationFrame(loop);
