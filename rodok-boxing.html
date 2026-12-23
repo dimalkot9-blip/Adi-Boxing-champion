@@ -674,14 +674,14 @@ async function initArena(){
   // Anatomi badan: dada, perut bersegmen, pinggang dan otot samping.
   for(let i=0;i<4;i++)for(const s of [-1,1])part(root,new THREE.SphereGeometry(1,14,10),highlight,[s*.082,1.98-i*.15,.226],[.082,.052,.028]);
   for(const s of [-1,1]){part(root,new THREE.SphereGeometry(1,16,12),muscle,[s*.285,1.72,.1],[.095,.245,.15]);part(root,new THREE.SphereGeometry(1,16,12),highlight,[s*.35,2.3,.015],[.135,.12,.18])}
-  part(root,new THREE.SphereGeometry(1,24,18),muscle,[0,2.13,0],[.43,.45,.27]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[-.19,2.28,.045],[.235,.17,.25]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[.19,2.28,.045],[.235,.17,.25]);part(root,new THREE.CylinderGeometry(.12,.14,.19,14),skin,[0,2.55,0]);part(root,new THREE.CapsuleGeometry(.27,.16,6,14),shorts,[0,1.16,0],[1,.9,.78]);part(root,new THREE.CapsuleGeometry(.29,.035,4,12),glove,[0,1.34,0],[1,.8,.78]);
-  const head=new THREE.Group();head.position.set(0,2.82,0);root.add(head);part(head,new THREE.SphereGeometry(.235,24,20),skin,[0,0,0],[.83,1,.78]);part(head,new THREE.SphereGeometry(.13,16,12),skin,[0,-.12,.12],[.82,.56,.7]);part(head,new THREE.SphereGeometry(.045,12,10),skin,[0,-.005,.185],[.65,.9,.8]);
+  part(root,new THREE.SphereGeometry(1,24,18),muscle,[0,2.13,0],[.39,.42,.255]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[-.18,2.28,.045],[.215,.16,.235]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[.18,2.28,.045],[.215,.16,.235]);part(root,new THREE.CylinderGeometry(.12,.14,.19,14),skin,[0,2.55,0]);part(root,new THREE.CapsuleGeometry(.27,.16,6,14),shorts,[0,1.16,0],[1,.9,.78]);part(root,new THREE.CapsuleGeometry(.29,.035,4,12),glove,[0,1.34,0],[1,.8,.78]);
+  const head=new THREE.Group();head.position.set(0,2.82,0);root.add(head);part(head,new THREE.SphereGeometry(.215,24,20),skin,[0,0,0],[.84,1,.78]);part(head,new THREE.SphereGeometry(.13,16,12),skin,[0,-.12,.12],[.82,.56,.7]);part(head,new THREE.SphereGeometry(.045,12,10),skin,[0,-.005,.185],[.65,.9,.8]);
   for(const s of [-1,1]){part(head,new THREE.SphereGeometry(.055,12,10),skin,[s*.2,-.005,0],[.65,1,.65]);part(head,new THREE.SphereGeometry(.035,10,8),white,[s*.075,.045,.178],[1,.75,.45]);part(head,new THREE.SphereGeometry(.018,8,8),dark,[s*.075,.045,.197]);part(head,new THREE.BoxGeometry(.09,.018,.025),dark,[s*.075,.095,.17])}
   part(head,new THREE.SphereGeometry(.035,10,8),highlight,[0,-.015,.235],[.7,.75,.65]);part(head,new THREE.SphereGeometry(1,24,16),dark,[0,.16,-.035],[.205,.105,.19]);for(const s of [-1,1])part(head,new THREE.SphereGeometry(.055,12,10),dark,[s*.17,.075,-.015],[.75,.9,.9]);
   part(head,new THREE.SphereGeometry(.035,10,8),skin,[0,-.075,.225],[.8,.55,.7]);part(head,new THREE.SphereGeometry(.025,8,8),dark,[0,-.145,.205],[1,.35,.35]);part(head,new THREE.BoxGeometry(.12,.025,.06),dark,[0,-.16,.18]);
   const arms=[],forearms=[],legs=[],shins=[];
   for(const s of [-1,1]){const shoulder=new THREE.Group();shoulder.position.set(s*.39,2.34,0);root.add(shoulder);part(shoulder,new THREE.SphereGeometry(.16,18,14),highlight,[0,0,0],[1,1.02,1]);part(shoulder,new THREE.CapsuleGeometry(.105,.32,5,12),muscle,[0,-.27,.015]);const elbow=new THREE.Group();elbow.position.set(0,-.49,.025);shoulder.add(elbow);part(elbow,new THREE.SphereGeometry(.12,14,12),skin,[0,0,0]);part(elbow,new THREE.CapsuleGeometry(.115,.28,5,12),highlight,[0,-.18,.015]);part(elbow,new THREE.CylinderGeometry(.12,.14,.09,14),glove,[0,-.35,.03]);part(elbow,new THREE.SphereGeometry(.16,18,14),glove,[0,-.49,.12],[1,1.02,1.08]);part(elbow,new THREE.BoxGeometry(.22,.13,.22),glove,[0,-.55,.13]);arms.push(shoulder);forearms.push(elbow);
-   const hip=new THREE.Group();hip.position.set(s*.18,1.12,0);root.add(hip);part(hip,new THREE.CapsuleGeometry(.135,.55,5,12),muscle,[0,-.38,0]);const knee=new THREE.Group();knee.position.set(0,-.76,.015);hip.add(knee);part(knee,new THREE.SphereGeometry(.125,14,12),skin,[0,0,.015]);part(knee,new THREE.CapsuleGeometry(.105,.52,5,12),highlight,[0,-.36,0]);part(knee,new THREE.BoxGeometry(.25,.13,.42),boot,[0,-.78,.19]);part(knee,new THREE.SphereGeometry(.105,14,10),boot,[0,-.76,.31],[1,.55,1.45]);legs.push(hip);shins.push(knee)}
+   const hip=new THREE.Group();hip.position.set(s*.18,1.28,0);root.add(hip);part(hip,new THREE.CapsuleGeometry(.132,.66,6,14),muscle,[0,-.43,0]);const knee=new THREE.Group();knee.position.set(0,-.88,.015);hip.add(knee);part(knee,new THREE.SphereGeometry(.12,16,14),skin,[0,0,.015]);part(knee,new THREE.CapsuleGeometry(.098,.62,6,14),highlight,[0,-.40,0]);part(knee,new THREE.BoxGeometry(.245,.13,.43),boot,[0,-.85,.19]);part(knee,new THREE.SphereGeometry(.102,14,10),boot,[0,-.83,.31],[1,.55,1.45]);legs.push(hip);shins.push(knee)}
   if(isRef){const stripeMat=new THREE.MeshStandardMaterial({color:0xf0f0e8,roughness:.72});for(let k=-2;k<=2;k++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.075,.62,.018),stripeMat);stripe.position.set(k*.105,2.04,.255);root.add(stripe)}const whistle=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),new THREE.MeshStandardMaterial({color:0xd8b45b,metalness:.65,roughness:.25}));whistle.position.set(.02,2.48,.26);root.add(whistle)}
   return {root,arms,forearms,legs,shins,head,side,isRef,phase:Math.random()*6,action:'IDLE',actionTime:0,walk:0,lastX:x,lastZ:root.position.z,down:false,kickLeg:1};
  }
@@ -738,7 +738,8 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 
 const controlDefaults={stick:{x:14,y:76},guard:{x:70,y:78},punch:{x:90,y:78},elbow:{x:70,y:92},kick:{x:90,y:92}};
-let controlLayout=(()=>{try{const saved=JSON.parse(localStorage.getItem('rodokControlLayout')||'{}');return Object.fromEntries(Object.keys(controlDefaults).map(k=>[k,{...controlDefaults[k],...(saved[k]||{})}]))}catch(e){return JSON.parse(JSON.stringify(controlDefaults))}})();
+function readControlStorage(){try{const v=localStorage.getItem('rodokControlLayout');if(v)return JSON.parse(v)}catch(e){}try{const m=document.cookie.match(/(?:^|; )rodokControlLayout=([^;]+)/);if(m)return JSON.parse(decodeURIComponent(m[1]))}catch(e){}return {}}
+let controlLayout=(()=>{const saved=readControlStorage();return Object.fromEntries(Object.keys(controlDefaults).map(k=>[k,{...controlDefaults[k],...(saved[k]||{})}]))})();
 function applyControlLayout(){
  const fs=document.getElementById('fightScreen'),stick=document.getElementById('stick'),pad=document.getElementById('actionPad');
  if(!fs||!stick||!pad)return;
@@ -747,7 +748,14 @@ function applyControlLayout(){
  [['btnGuard','guard'],['btnPunch','punch'],['btnElbow','elbow'],['btnKick','kick']].forEach(([id,key])=>{const el=document.getElementById(id);if(el)place(el,controlLayout[key])});
  pad.style.position='absolute';pad.style.inset='0';pad.style.display='block';pad.style.width='100%';pad.style.height='100%';
 }
-function saveControlLayout(){try{localStorage.setItem('rodokControlLayout',JSON.stringify(controlLayout));applyControlLayout();notify('Posisi semua kontrol berhasil disimpan')}catch(e){notify('Penyimpanan gagal: ruang browser penuh')}}
+function saveControlLayout(){
+ const value=JSON.stringify(controlLayout);let saved=false;
+ try{localStorage.setItem('rodokControlLayout',value);saved=localStorage.getItem('rodokControlLayout')===value}catch(e){}
+ if(!saved){try{document.cookie='rodokControlLayout='+encodeURIComponent(value)+'; max-age=31536000; path=/; SameSite=Lax';saved=document.cookie.includes('rodokControlLayout=')}catch(e){}}
+ applyControlLayout();
+ notify(saved?'Posisi analog dan semua tombol tersimpan':'Browser menolak penyimpanan. Izinkan penyimpanan situs lalu coba lagi');
+ return saved;
+}
 function resetControlLayout(){controlLayout=JSON.parse(JSON.stringify(controlDefaults));saveControlLayout();syncLayoutEditor()}
 function syncLayoutEditor(){const s=document.getElementById('layoutStage');if(!s)return;Object.keys(controlDefaults).forEach(k=>{const e=s.querySelector('[data-control='+k+']');if(e){e.style.left=controlLayout[k].x+'%';e.style.top=controlLayout[k].y+'%'}})}
 function initLayoutEditor(){
@@ -755,7 +763,7 @@ function initLayoutEditor(){
  s.querySelectorAll('.layout-draggable').forEach(e=>{
   e.addEventListener('pointerdown',v=>{active=e;e.setPointerCapture(v.pointerId);v.preventDefault()});
   e.addEventListener('pointermove',v=>{if(!active)return;const r=s.getBoundingClientRect(),k=e.dataset.control,x=Math.max(5,Math.min(95,(v.clientX-r.left)/r.width*100)),y=Math.max(8,Math.min(94,(v.clientY-r.top)/r.height*100));controlLayout[k]={x,y};e.style.left=x+'%';e.style.top=y+'%'});
-  e.addEventListener('pointerup',()=>active=null);e.addEventListener('pointercancel',()=>active=null)
+  const finish=()=>{if(!active)return;active=null;saveControlLayout()};e.addEventListener('pointerup',finish);e.addEventListener('pointercancel',finish);e.addEventListener('lostpointercapture',finish)
  })
 }
 window.saveControlLayout=saveControlLayout;window.resetControlLayout=resetControlLayout;window.showCareer=showCareer;window.openUpgrade=openUpgrade;window.openShop=openShop;window.openRecords=openRecords;window.selectVenue=selectVenue;window.setShort=setShort;window.startFight=startFight;window.beginGrandPrix=beginGrandPrix;window.playNextGP=playNextGP;window.buyUpgrade=buyUpgrade;window.shopAction=shopAction;window.rematch=rematch;window.backToMenu=backToMenu;window.togglePause=togglePause;window.endFight=endFight;applyControlLayout();initLayoutEditor();
@@ -1171,4 +1179,14 @@ body{position:fixed;inset:0}
 #fightScreen #actionPad button{position:absolute!important;pointer-events:auto!important;transform:translate(-50%,-50%)!important;margin:0!important}
 #controlLayout .layout-stage .layout-draggable{cursor:grab}
 #controlLayout .layout-stage .layout-draggable:active{cursor:grabbing}
+</style>
+
+<style id="rodok-control-persist-layout">
+#controlLayout .layout-stage{touch-action:none!important;user-select:none;-webkit-user-select:none}
+#controlLayout .layout-draggable{touch-action:none!important;cursor:grab;z-index:3}
+#controlLayout .layout-draggable:active{cursor:grabbing}
+#fightScreen .fight-controls{pointer-events:none!important}
+#fightScreen #stick,#fightScreen #actionPad{pointer-events:auto!important}
+#fightScreen #actionPad{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none!important}
+#fightScreen #actionPad button{position:absolute!important;pointer-events:auto!important;transform:translate(-50%,-50%)!important;margin:0!important}
 </style>
