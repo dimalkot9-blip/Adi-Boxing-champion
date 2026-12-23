@@ -575,7 +575,13 @@ function initArena(){
  const apron=new THREE.Mesh(new THREE.BoxGeometry(10.65,.82,10.65),apronMat);apron.position.y=-.38;apron.castShadow=true;apron.receiveShadow=true;scene.add(apron);
  const ringMat=new THREE.MeshStandardMaterial({color:0x343943,roughness:.88});
  const ring=new THREE.Mesh(new THREE.BoxGeometry(10,.2,10),ringMat);ring.position.y=.13;ring.receiveShadow=true;scene.add(ring);
- const matTop=new THREE.Mesh(new THREE.PlaneGeometry(9.85,9.85),new THREE.MeshStandardMaterial({color:0x777d88,roughness:.96}));matTop.rotation.x=-Math.PI/2;matTop.position.y=.235;matTop.receiveShadow=true;scene.add(matTop);
+ const matTop=new THREE.Mesh(new THREE.PlaneGeometry(9.85,9.85),new THREE.MeshStandardMaterial({color:0x17658a,roughness:.82}));matTop.rotation.x=-Math.PI/2;matTop.position.y=.235;matTop.receiveShadow=true;scene.add(matTop);
+ const sponsorCanvas=document.createElement('canvas');sponsorCanvas.width=1024;sponsorCanvas.height=1024;const sponsorCtx=sponsorCanvas.getContext('2d');
+ const sponsorGrad=sponsorCtx.createLinearGradient(0,0,1024,1024);sponsorGrad.addColorStop(0,'#123d70');sponsorGrad.addColorStop(.5,'#137a91');sponsorGrad.addColorStop(1,'#8b1832');sponsorCtx.fillStyle=sponsorGrad;sponsorCtx.fillRect(0,0,1024,1024);
+ sponsorCtx.strokeStyle='#f5cf68';sponsorCtx.lineWidth=26;sponsorCtx.strokeRect(22,22,980,980);sponsorCtx.strokeStyle='rgba(255,255,255,.5)';sponsorCtx.lineWidth=8;sponsorCtx.strokeRect(48,48,928,928);
+ sponsorCtx.textAlign='center';sponsorCtx.fillStyle='rgba(255,255,255,.16)';sponsorCtx.font='900 100px Arial';sponsorCtx.fillText('MAS AMBA',512,260);
+ sponsorCtx.fillStyle='#fff';sponsorCtx.font='900 88px Arial';sponsorCtx.fillText('MAS AMBA',512,455);sponsorCtx.fillStyle='#ffdc78';sponsorCtx.font='900 72px Arial';sponsorCtx.fillText('SUKA RODOK',512,560);sponsorCtx.fillStyle='#fff';sponsorCtx.font='bold 30px Arial';sponsorCtx.fillText('OFFICIAL RING SPONSOR',512,635);
+ const sponsorTex=new THREE.CanvasTexture(sponsorCanvas);sponsorTex.colorSpace=THREE.SRGBColorSpace;matTop.material.map=sponsorTex;matTop.material.color.set(0xffffff);matTop.material.needsUpdate=true;
  const logoCanvas=document.createElement('canvas');logoCanvas.width=1024;logoCanvas.height=512;
  const logoCtx=logoCanvas.getContext('2d');logoCtx.fillStyle='#6c111e';logoCtx.fillRect(0,0,1024,512);
  logoCtx.strokeStyle='#f2c66d';logoCtx.lineWidth=18;logoCtx.strokeRect(18,18,988,476);
@@ -584,10 +590,10 @@ function initArena(){
  const logoTex=new THREE.CanvasTexture(logoCanvas);logoTex.colorSpace=THREE.SRGBColorSpace;
  const apronFace=new THREE.Mesh(new THREE.PlaneGeometry(5.8,.55),new THREE.MeshStandardMaterial({map:logoTex,roughness:.55}));
  apronFace.position.set(0,-.37,5.333);scene.add(apronFace);
- const ropeMat=new THREE.MeshStandardMaterial({color:0xe8e7e4,roughness:.42,metalness:.08});
- for(const y of [1.05,1.6,2.15,2.7]){
-  for(const z of [-5,5]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,10,10),ropeMat);r.rotation.z=Math.PI/2;r.position.set(0,y,z);r.castShadow=true;scene.add(r)}
-  for(const x of [-5,5]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,10,10),ropeMat);r.rotation.x=Math.PI/2;r.position.set(x,y,0);r.castShadow=true;scene.add(r)}
+ const ropeColors=[0xe52b43,0xf5f2e8,0x246ee8,0xf5c95c];
+ for(let level=0;level<4;level++){const ropeMat=new THREE.MeshStandardMaterial({color:ropeColors[level],roughness:.36,metalness:.08});const y=[1.05,1.6,2.15,2.7][level];
+  for(const z of [-5,5]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,10,10),ropeMat);r.rotation.z=Math.PI/2;r.position.set(0,y,z);r.castShadow=true;scene.add(r)}
+  for(const x of [-5,5]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,10,10),ropeMat);r.rotation.x=Math.PI/2;r.position.set(x,y,0);r.castShadow=true;scene.add(r)}
  }
  for(const [x,z,col] of [[-5,-5,0xc92335],[5,-5,0xe9e9e9],[-5,5,0xe9e9e9],[5,5,0x2454c5]]){const p=new THREE.Mesh(new THREE.BoxGeometry(.3,3,.3),new THREE.MeshStandardMaterial({color:col}));p.position.set(x,1.5,z);p.castShadow=true;scene.add(p)}
  // Tribun penonton mengelilingi ring dari empat sisi.
