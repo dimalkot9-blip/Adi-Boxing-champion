@@ -152,7 +152,7 @@ html,body{height:100%;overscroll-behavior:none}
 #fightScreen{background:#070910}#arena{touch-action:none}
 @media(max-width:800px){.fight-controls{bottom:max(10px,env(safe-area-inset-bottom))}.stick{width:100px;height:100px}.action-pad{grid-template-columns:repeat(4,52px);gap:4px}.action-pad button{height:48px;font-size:10px;border-width:2px}}
 
-/* INTRO SPLASH + FIT-TO-SCREEN MENU REFINEMENT */
+/* Komentator sekarang berupa suara, bukan tulisan di layar */\n.commentary-box{display:none!important}\n\n/* INTRO SPLASH + FIT-TO-SCREEN MENU REFINEMENT */
 #splash{isolation:isolate;justify-content:space-between;padding:clamp(14px,3vh,30px) clamp(16px,5vw,76px);background:radial-gradient(ellipse at 72% 45%,#24334b 0%,#101722 32%,#080a10 72%);overflow:hidden}
 .splash-noise{position:absolute;inset:0;z-index:-1;opacity:.16;background:repeating-linear-gradient(115deg,transparent 0 48px,#ffffff18 49px,#ffffff18 50px)}
 .splash-top,.splash-bottom{display:flex;justify-content:space-between;gap:12px;color:#aeb8c8;font:800 10px 'Barlow Condensed';letter-spacing:2.5px}
@@ -449,8 +449,35 @@ function profileMarkup(name){
  return '<div class="profile-head"><span class="eyebrow">STATISTIK PETARUNG</span><strong>'+name.toUpperCase()+'</strong><span class="profile-rating">'+stars+' <small>'+p.rating.toFixed(1)+' / 5</small></span></div><div class="profile-stats">'+stats.map(([label,val])=>'<div class="profile-stat"><span>'+label+'</span><i><b style="width:'+val+'%"></b></i><span>'+val+'</span></div>').join('')+'</div>';
 }
 function paintFighterProfile(type,name){const el=document.getElementById(type==='player'?'playerProfile':'opponentProfile');if(el)el.innerHTML=profileMarkup(name)}
+// Komentator suara: gunakan voice Indonesia terbaik yang tersedia di perangkat.
+let announcerVoice=null,announcerLastAt=0,announcerQueue=[];
+function chooseAnnouncerVoice(){
+ if(!('speechSynthesis' in window))return;
+ const voices=speechSynthesis.getVoices();
+ const indo=voices.filter(v=>/^id(-|_)?/i.test(v.lang));
+ announcerVoice=indo.find(v=>/natural|enhanced|premium/i.test(v.name+' '+(v.voiceURI||'')))
+  ||indo.find(v=>/male|pria|andika|dimas|arif/i.test(v.name))
+  ||indo[0]||voices.find(v=>/^en/i.test(v.lang))||null;
+}
+if('speechSynthesis' in window){
+ chooseAnnouncerVoice();
+ speechSynthesis.addEventListener?.('voiceschanged',chooseAnnouncerVoice);
+}
+function speakAnnouncer(message,priority=false){
+ if(!('speechSynthesis' in window)||!message)return;
+ const now=Date.now();
+ if(now-announcerLastAt<(priority?1800:3000))return;
+ announcerLastAt=now;
+ const clean=String(message).replace(/\s+/g,' ').trim();
+ if(!clean)return;
+ // Batasi kalimat agar terdengar seperti seruan spontan, bukan membaca narasi panjang.
+ const utter=new SpeechSynthesisUtterance(clean.length>125?clean.slice(0,122)+'…':clean);
+ utter.lang='id-ID';utter.rate=.98+Math.random()*.08;utter.pitch=.88+Math.random()*.12;utter.volume=.95;
+ if(announcerVoice)utter.voice=announcerVoice;
+ speechSynthesis.speak(utter);
+}
 function commentatorLine(message,react=false){
- const el=document.getElementById('commentaryText');if(el)el.textContent=message;
+ speakAnnouncer(message,react);
  if(react)playCrowdReaction('impact');
 }
 function matchCommentary(kind,who,hit=true){
