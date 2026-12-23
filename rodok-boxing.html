@@ -523,25 +523,38 @@ const stick=document.getElementById('stick');let dragging=false;stick.addEventLi
 </body>
 </html>
 <style>
-/* Halaman pembuka memakai banner PNG asli; hanya tombol PLAY yang ditampilkan. */
+/* Opening screen mengikuti banner PNG: PLAY berada di atas gambar, menu tampil sebagai layar terpisah. */
+html,body{margin:0;min-height:100%;overflow-x:hidden}
+.screen{display:none}
+.screen.active{display:block}
 #splash{
- position:relative;display:flex;align-items:flex-end;justify-content:center;
- min-height:100svh;height:100svh;width:100%;overflow:hidden;
- padding:0 16px max(12vh,56px);
- background-color:#05070c;
- background-image:url('./IMG_3369.png');
- background-repeat:no-repeat;background-position:center 38%;
- background-size:100% auto;
+ position:fixed!important;inset:0!important;z-index:9999;
+ display:block!important;width:100vw;height:100vh;height:100dvh;min-height:0!important;
+ margin:0;padding:0!important;overflow:hidden;
+ background:#05070c url('./IMG_3369.png') center center / cover no-repeat!important;
+}
+#splash:before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,transparent 26%,rgba(0,0,0,.08) 48%,rgba(0,0,0,.72) 100%);
+}
+#splash:after{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.22) 100%);
 }
 #splash .splash-play{
- position:relative;z-index:2;min-width:150px;padding:12px 34px;
- border:1px solid rgba(255,255,255,.45);border-radius:8px;
- background:rgba(9,12,19,.88);color:#fff;
- font:900 23px 'Barlow Condensed',sans-serif;letter-spacing:3px;
- box-shadow:0 8px 28px rgba(0,0,0,.55);
+ position:absolute;z-index:2;left:50%;top:69%;transform:translate(-50%,-50%);
+ width:min(310px,42vw);min-width:180px;padding:16px 28px;
+ border:3px solid #fff;border-radius:13px;
+ background:linear-gradient(145deg,#ff344d,#c90027);color:#fff;
+ font:italic 900 clamp(27px,4vw,44px) 'Barlow Condensed',sans-serif;
+ letter-spacing:8px;text-align:center;
+ box-shadow:0 12px 34px rgba(0,0,0,.42),0 0 22px rgba(255,35,65,.25);
 }
-#splash .splash-play:active{transform:scale(.97)}
-@media (orientation:landscape){
- #splash{background-size:cover;background-position:center center;padding-bottom:7vh}
+#splash .splash-play:active{transform:translate(-50%,-50%) scale(.97)}
+#splash .splash-play:focus-visible{outline:3px solid #ffd44d;outline-offset:5px}
+#home.screen.active{position:relative;min-height:100vh}
+@media(max-width:600px){
+ #splash{background-position:center center!important}
+ #splash .splash-play{top:69%;width:54vw;min-width:0;padding:12px 18px;letter-spacing:6px}
 }
 </style>
