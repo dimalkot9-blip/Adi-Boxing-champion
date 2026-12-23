@@ -393,25 +393,32 @@ function notify(s){const t=document.getElementById('toast');t.textContent=s;t.cl
 // Ambience: "People cheering" (Orange Free Sounds, CC BY-NC 4.0).
 // Reaksi pria: "Cheering Fans" (Orange Free Sounds, CC BY 4.0).
 const crowdAmbience=new Audio('https://orangefreesounds.com/wp-content/uploads/2015/12/People-cheering.mp3');
-crowdAmbience.loop=true;crowdAmbience.preload='auto';crowdAmbience.volume=.16;
+crowdAmbience.loop=true;crowdAmbience.preload='auto';crowdAmbience.volume=.23;
 const crowdBurst=new Audio('https://orangefreesounds.com/wp-content/uploads/2016/11/Cheering-fans.mp3');
-crowdBurst.preload='auto';crowdBurst.volume=.34;
+crowdBurst.preload='auto';crowdBurst.volume=.58;
 let crowdStarted=false,crowdBurstAt=0,crowdTimer=0;
 function startCrowdAudio(){
  if(crowdStarted)return;crowdStarted=true;
- crowdAmbience.play().catch(()=>{crowdStarted=false});
+ crowdAmbience.volume=.23;crowdAmbience.play().catch(()=>{crowdStarted=false});
  scheduleCrowdReaction();
 }
 function scheduleCrowdReaction(){
  clearTimeout(crowdTimer);
  crowdTimer=setTimeout(()=>{
-  if(document.getElementById('fightScreen')?.classList.contains('active')&&!state.paused&&!state.finishing)playCrowdReaction();
+  if(document.getElementById('fightScreen')?.classList.contains('active')&&!state.paused&&!state.finishing)playCrowdReaction('ambient');
   scheduleCrowdReaction();
- },14000+Math.random()*13000);
+ },8500+Math.random()*6500);
 }
-function playCrowdReaction(){
- const now=performance.now();if(now-crowdBurstAt<8500)return;crowdBurstAt=now;
- try{crowdBurst.pause();crowdBurst.currentTime=0;crowdBurst.playbackRate=.94+Math.random()*.13;crowdBurst.volume=.24+Math.random()*.16;crowdBurst.play().catch(()=>{})}catch(e){}
+function playCrowdReaction(reason='impact'){
+ const now=performance.now(),cooldown=reason==='impact'?5200:7200;
+ if(now-crowdBurstAt<cooldown)return;crowdBurstAt=now;
+ try{
+  crowdBurst.pause();crowdBurst.currentTime=0;
+  // Rekaman sorak penonton sungguhan; variasi playback kecil menghindari pengulangan yang terdengar mekanis.
+  crowdBurst.playbackRate=.88+Math.random()*.22;
+  crowdBurst.volume=reason==='impact'?.62:.48;
+  crowdBurst.play().catch(()=>{});
+ }catch(e){}
 }
 function stopCrowdAudio(){
  clearTimeout(crowdTimer);crowdAmbience.pause();crowdBurst.pause();crowdStarted=false;
