@@ -1119,38 +1119,33 @@ html,body{margin:0;min-height:100%;overflow-x:hidden}
 </style>
 
 
-/* FINAL UX + FIGHTER MOVEMENT / PROPORTION PASS */
-html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+<style id="rodok-final-layout-fix">
+html,body{width:100%;height:100%;margin:0;overflow:hidden!important;overscroll-behavior:none!important}
 body{position:fixed;inset:0}
-.screen{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;overflow:hidden;overscroll-behavior:none}
+.screen{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;overscroll-behavior:none!important}
 .screen.active{display:block}
-#home .menu-layout,#home .menu-list,#home .hub-grid{overflow:hidden}
+#home,#home .menu-layout,#home .menu-list,#home .hub-grid{overflow:hidden!important;max-height:100%!important}
 #upgrade,#shop,#records{display:none;flex-direction:column;min-height:0}
 #upgrade.active,#shop.active,#records.active{display:flex}
-#upgrade .two-col,#shop .two-col,#records .two-col{flex:1;min-height:0;overflow:hidden;align-items:stretch}
-#upgrade .two-col>.panel,#shop .two-col>.panel,#records .two-col>.panel{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#upgrade .two-col>.panel,#shop .two-col>.panel,#records .two-col>.panel{scrollbar-width:thin}
+#upgrade>.topbar,#shop>.topbar,#records>.topbar,#upgrade>.heading,#shop>.heading,#records>.heading{flex:0 0 auto}
+#upgrade .two-col,#records .two-col{flex:1;min-height:0;overflow:hidden;align-items:stretch}
+#upgrade .two-col>.panel,#records .two-col>.panel{min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+#shop>.panel{flex:1;min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #event .panel{max-height:calc(100dvh - 58px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
 #event .heading{font-size:clamp(22px,3vh,34px);margin:2px 0 6px}
-#event .panel>p{font-size:clamp(10px,1.5vh,13px);line-height:1.3;margin-bottom:7px!important}
-#event .row{margin-bottom:7px!important}
 #event .fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
-#event .fighter{min-width:0}
-#event .portrait{height:clamp(36px,6vh,58px);font-size:clamp(20px,3vh,30px)}
-#event .fighter-info{padding:4px}
-#event .fighter-info b{font-size:clamp(10px,1.5vh,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#event .fighter-info small{font-size:8px}
-#event .row[style*="justify-content:flex-end"]{margin-top:7px!important}
-#event .row .gold{padding:8px 13px;font-size:15px}
-@media(max-width:800px){
- #upgrade .two-col,#shop .two-col,#records .two-col{grid-template-columns:1fr;overflow-y:auto}
- #upgrade .two-col>.panel,#shop .two-col>.panel,#records .two-col>.panel{flex:0 0 auto;max-height:none}
- #event .panel{max-height:calc(100dvh - 52px);padding:8px}
- #event .topbar{flex:0 0 auto}
- #event .fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#event .portrait{height:clamp(36px,6vh,58px)}
+#fightScreen .fight-controls{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:12px!important}
+#fightScreen .action-pad{position:relative!important;display:grid!important;grid-template-columns:repeat(2,88px)!important;grid-template-rows:repeat(2,88px)!important;grid-template-areas:"guard punch" "elbow kick"!important;gap:12px!important;width:max-content!important;height:max-content!important;flex:0 0 auto!important;transform:none!important}
+#fightScreen .action-pad button{position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;grid-area:auto;transform:none!important;width:88px!important;min-width:88px!important;height:88px!important;margin:0!important;padding:4px!important;border-radius:50%!important;white-space:nowrap!important;font-size:13px!important}
+#fightScreen #btnGuard{grid-area:guard!important}
+#fightScreen #btnPunch{grid-area:punch!important}
+#fightScreen #btnElbow{grid-area:elbow!important}
+#fightScreen #btnKick{grid-area:kick!important}
+#fightScreen.active~#toast{display:none!important}
+#fightScreen .commentary-box{display:none!important}
+@media(max-width:390px){
+ #fightScreen .action-pad{grid-template-columns:repeat(2,76px)!important;grid-template-rows:repeat(2,76px)!important;gap:8px!important}
+ #fightScreen .action-pad button{width:76px!important;min-width:76px!important;height:76px!important;font-size:11px!important}
 }
-
-<style>
-#shop>.panel{flex:1;min-height:0;max-height:100%;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}
-#shop>.topbar,#shop>.heading{flex:0 0 auto}
 </style>
