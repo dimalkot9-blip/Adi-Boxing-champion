@@ -763,7 +763,7 @@ function initLayoutEditor(){
  s.querySelectorAll('.layout-draggable').forEach(e=>{
   e.addEventListener('pointerdown',v=>{active=e;e.setPointerCapture(v.pointerId);v.preventDefault()});
   e.addEventListener('pointermove',v=>{if(!active)return;const r=s.getBoundingClientRect(),k=e.dataset.control,x=Math.max(5,Math.min(95,(v.clientX-r.left)/r.width*100)),y=Math.max(8,Math.min(94,(v.clientY-r.top)/r.height*100));controlLayout[k]={x,y};e.style.left=x+'%';e.style.top=y+'%'});
-  const finish=()=>{if(!active)return;active=null;saveControlLayout()};e.addEventListener('pointerup',finish);e.addEventListener('pointercancel',finish);e.addEventListener('lostpointercapture',finish)
+  const finish=()=>{active=null};e.addEventListener('pointerup',finish);e.addEventListener('pointercancel',finish);e.addEventListener('lostpointercapture',finish)
  })
 }
 window.saveControlLayout=saveControlLayout;window.resetControlLayout=resetControlLayout;window.showCareer=showCareer;window.openUpgrade=openUpgrade;window.openShop=openShop;window.openRecords=openRecords;window.selectVenue=selectVenue;window.setShort=setShort;window.startFight=startFight;window.beginGrandPrix=beginGrandPrix;window.playNextGP=playNextGP;window.buyUpgrade=buyUpgrade;window.shopAction=shopAction;window.rematch=rematch;window.backToMenu=backToMenu;window.togglePause=togglePause;window.endFight=endFight;applyControlLayout();initLayoutEditor();
