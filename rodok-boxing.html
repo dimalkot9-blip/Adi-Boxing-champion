@@ -506,7 +506,7 @@ function matchCommentary(kind,who,hit=true){
  const options=lines[kind]||[n+' mulai menekan lawan!'];
  commentatorLine(options[Math.floor(Math.random()*options.length)],hit);
 }
-function card(n,selected,fn){const b=document.createElement('button');b.className='fighter'+(selected?' selected':'');const p=fighterProfile(n);b.innerHTML='<div class="portrait">🥊</div><div class="fighter-info"><b>'+n+'</b><small>61 KG · 170 CM</small><small style="color:#ffc747">★ '+p.rating.toFixed(1)+'/5</small></div>';b.onclick=fn;return b}
+function card(n,selected,fn){const b=document.createElement('button');b.className='fighter'+(selected?' selected':'');const p=fighterProfile(n);b.innerHTML='<div class="portrait">🥊</div><div class="fighter-info"><b>'+n+'</b><div class="fighter-meta"><small class="fighter-stars">★ '+p.rating.toFixed(1)+'/5</small><small class="fighter-size">170 CM · 61 KG</small></div></div>';b.onclick=fn;return b}
 function renderFighters(){const g=document.getElementById('fighterGrid');g.innerHTML='';names.forEach(n=>g.append(card(n,n===state.player,()=>{state.player=n;document.getElementById('selectedName').textContent=n.toUpperCase();renderFighters()})));paintFighterProfile('player',state.player);}
 function renderOpponents(){const g=document.getElementById('opponentGrid');g.innerHTML='';names.filter(n=>n!==state.player).forEach(n=>g.append(card(n,n===state.opponent,()=>{state.opponent=n;renderOpponents()})));paintFighterProfile('opponent',state.opponent);}
 function renderGP(){const g=document.getElementById('gpGrid');g.innerHTML='';names.forEach(n=>g.append(card(n,n===state.gpPlayer,()=>{state.gpPlayer=n;renderGP()})));}
@@ -993,6 +993,49 @@ html,body{margin:0;min-height:100%;overflow-x:hidden}
  #fighters .fighter-profile{display:none!important}
  #fighters .fighter-grid{grid-auto-rows:minmax(0,1fr)}
  #fighters .portrait{height:22px!important}
+}
+
+</style>
+
+<style>
+
+/* Fighter and opponent selection: compact cards and clear metadata order */
+#opponent{height:100svh!important;min-height:0!important;overflow:hidden!important;display:none}
+#opponent.active{display:flex!important;flex-direction:column}
+#opponent .topbar{margin-bottom:3px!important;min-height:28px}
+#opponent .heading{font-size:clamp(22px,2.6vw,32px)!important;margin:2px 0 6px!important}
+#opponent>.panel{flex:1 1 auto!important;min-height:0!important;padding:7px!important;display:flex;flex-direction:column;gap:5px}
+#opponent .fighter-grid{flex:1 1 auto!important;min-height:0!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);align-content:stretch!important;gap:5px!important}
+#opponent .fighter{min-width:0!important;min-height:0!important;border-radius:8px!important}
+#opponent .portrait{height:clamp(25px,4.2vh,40px)!important;font-size:clamp(19px,2.2vw,27px)!important}
+#opponent .fighter-info,#fighters .fighter-info{padding:3px 5px!important;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#opponent .fighter-info b,#fighters .fighter-info b{font-size:clamp(10px,1.1vw,13px)!important;line-height:1.05}
+.fighter-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;line-height:1}
+.fighter-meta small{font-size:clamp(7px,.75vw,9px)!important;line-height:1.1}
+.fighter-stars{color:#ffc747!important;font-weight:900}
+.fighter-size{color:var(--muted)!important;font-weight:800;letter-spacing:.4px}
+#opponent .fighter-profile{margin:2px 0!important;padding:5px 8px!important;gap:6px!important;grid-template-columns:minmax(100px,.7fr) minmax(0,1.5fr)!important}
+#opponent .profile-head strong{font-size:17px!important}
+#opponent .profile-stats{gap:3px 8px!important}
+#opponent .profile-stat{font-size:8px!important;grid-template-columns:55px 1fr 18px!important}
+#opponent .profile-stat i{height:5px!important}
+#opponent .row{margin-top:2px!important;gap:8px}
+#opponent .row button{padding:6px 11px!important;font-size:13px!important}
+@media(max-width:800px){
+ #opponent .fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+ #opponent .portrait{height:clamp(22px,3.8vh,34px)!important}
+ #opponent .fighter-info,#fighters .fighter-info{padding:2px 3px!important;gap:2px}
+ #opponent .fighter-info b,#fighters .fighter-info b{font-size:10px!important}
+ .fighter-meta{gap:4px}
+ .fighter-meta small{font-size:7px!important}
+ #opponent .fighter-profile{grid-template-columns:1fr!important;padding:4px 6px!important}
+ #opponent .profile-stats{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #opponent .profile-stat{grid-template-columns:1fr!important;gap:2px!important;font-size:7px!important}
+ #opponent .profile-stat i{display:none}
+}
+@media(max-height:560px){
+ #opponent .fighter-profile{display:none!important}
+ #opponent .portrait{height:22px!important}
 }
 
 </style>
