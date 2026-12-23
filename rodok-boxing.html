@@ -670,11 +670,31 @@ async function initArena(){
   const root=new THREE.Group();scene.add(root);root.position.set(x,isRef?0:.48,isRef?-1.25:0);if(side==='blue')root.rotation.y=Math.PI;
   const skin=new THREE.MeshStandardMaterial({color:isRef?0x20242c:side==='red'?0x98674f:0xb67b5c,roughness:.72}),muscle=new THREE.MeshStandardMaterial({color:isRef?0x20242c:side==='red'?0xa8755b:0xc18a68,roughness:.68}),highlight=new THREE.MeshStandardMaterial({color:isRef?0x282d36:side==='red'?0xb9866c:0xd39a78,roughness:.7}),shorts=new THREE.MeshStandardMaterial({color:isRef?0x171a20:side==='red'?0x9f1d2b:0x174ba7,roughness:.8}),glove=new THREE.MeshStandardMaterial({color:isRef?0x111318:side==='red'?0xe02d3b:0x2868e7,roughness:.42}),boot=new THREE.MeshStandardMaterial({color:0x17191e,roughness:.85}),dark=new THREE.MeshStandardMaterial({color:0x211a18,roughness:.8}),white=new THREE.MeshStandardMaterial({color:0xf4eee2,roughness:.4});
   const part=(parent,geo,mat,pos,scale)=>{const m=new THREE.Mesh(geo,mat);m.position.set(...pos);if(scale)m.scale.set(...scale);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
-  part(root,new THREE.CylinderGeometry(.19,.23,.36,20),skin,[0,1.42,0]);part(root,new THREE.SphereGeometry(1,24,18),muscle,[0,1.78,0],[.32,.40,.245]);
-  // Anatomi badan: dada, perut bersegmen, pinggang dan otot samping.
-  for(let i=0;i<4;i++)for(const s of [-1,1])part(root,new THREE.SphereGeometry(1,14,10),highlight,[s*.082,1.98-i*.15,.226],[.082,.052,.028]);
-  for(const s of [-1,1]){part(root,new THREE.SphereGeometry(1,16,12),muscle,[s*.285,1.72,.1],[.095,.245,.15]);part(root,new THREE.SphereGeometry(1,16,12),highlight,[s*.35,2.3,.015],[.135,.12,.18])}
-  part(root,new THREE.SphereGeometry(1,24,18),muscle,[0,2.13,0],[.39,.42,.255]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[-.18,2.28,.045],[.215,.16,.235]);part(root,new THREE.SphereGeometry(1,20,16),highlight,[.18,2.28,.045],[.215,.16,.235]);part(root,new THREE.CylinderGeometry(.12,.14,.19,14),skin,[0,2.55,0]);part(root,new THREE.CapsuleGeometry(.27,.16,6,14),shorts,[0,1.16,0],[1,.9,.78]);part(root,new THREE.CapsuleGeometry(.29,.035,4,12),glove,[0,1.34,0],[1,.8,.78]);
+  // Torso human-shaped mesh: continuous waist, abdomen, chest and shoulder taper.
+  const torsoProfile=[
+   new THREE.Vector2(.205,1.30),new THREE.Vector2(.235,1.38),new THREE.Vector2(.225,1.52),
+   new THREE.Vector2(.255,1.67),new THREE.Vector2(.305,1.82),new THREE.Vector2(.355,1.98),
+   new THREE.Vector2(.385,2.12),new THREE.Vector2(.365,2.24),new THREE.Vector2(.315,2.34),
+   new THREE.Vector2(.205,2.43),new THREE.Vector2(.145,2.48)
+  ];
+  const torsoGeo=new THREE.LatheGeometry(torsoProfile,32);
+  torsoGeo.scale(1,1,.72);
+  const torsoMesh=part(root,torsoGeo,isRef?skin:muscle,[0,0,0]);
+  // Pectorals sit close to the chest surface rather than looking like detached balls.
+  for(const s of [-1,1]){
+   part(root,new THREE.SphereGeometry(1,24,18),highlight,[s*.17,2.20,.205],[.175,.115,.075]);
+   part(root,new THREE.SphereGeometry(1,16,12),muscle,[s*.12,1.88,.205],[.105,.14,.055]);
+  }
+  // Subtle abdominal definition follows the torso contour.
+  if(!isRef){
+   for(let row=0;row<3;row++)for(const s of [-1,1]){
+    part(root,new THREE.SphereGeometry(1,16,12),highlight,[s*.073,1.78-row*.125,.198],[.066,.048,.025]);
+   }
+   for(const s of [-1,1])part(root,new THREE.SphereGeometry(1,18,14),muscle,[s*.285,1.82,.025],[.075,.20,.115]);
+  }
+  part(root,new THREE.CylinderGeometry(.105,.125,.16,18),skin,[0,2.49,0]);
+  part(root,new THREE.CapsuleGeometry(.255,.17,6,16),shorts,[0,1.22,0],[1,.88,.78]);
+  part(root,new THREE.CylinderGeometry(.255,.255,.055,24),glove,[0,1.34,0]);
   const head=new THREE.Group();head.position.set(0,2.82,0);root.add(head);part(head,new THREE.SphereGeometry(.215,24,20),skin,[0,0,0],[.84,1,.78]);part(head,new THREE.SphereGeometry(.13,16,12),skin,[0,-.12,.12],[.82,.56,.7]);part(head,new THREE.SphereGeometry(.045,12,10),skin,[0,-.005,.185],[.65,.9,.8]);
   for(const s of [-1,1]){part(head,new THREE.SphereGeometry(.055,12,10),skin,[s*.2,-.005,0],[.65,1,.65]);part(head,new THREE.SphereGeometry(.035,10,8),white,[s*.075,.045,.178],[1,.75,.45]);part(head,new THREE.SphereGeometry(.018,8,8),dark,[s*.075,.045,.197]);part(head,new THREE.BoxGeometry(.09,.018,.025),dark,[s*.075,.095,.17])}
   part(head,new THREE.SphereGeometry(.035,10,8),highlight,[0,-.015,.235],[.7,.75,.65]);part(head,new THREE.SphereGeometry(1,24,16),dark,[0,.16,-.035],[.205,.105,.19]);for(const s of [-1,1])part(head,new THREE.SphereGeometry(.055,12,10),dark,[s*.17,.075,-.015],[.75,.9,.9]);
@@ -683,7 +703,7 @@ async function initArena(){
   for(const s of [-1,1]){const shoulder=new THREE.Group();shoulder.position.set(s*.39,2.34,0);root.add(shoulder);part(shoulder,new THREE.SphereGeometry(.16,18,14),highlight,[0,0,0],[1,1.02,1]);part(shoulder,new THREE.CapsuleGeometry(.105,.32,5,12),muscle,[0,-.27,.015]);const elbow=new THREE.Group();elbow.position.set(0,-.49,.025);shoulder.add(elbow);part(elbow,new THREE.SphereGeometry(.12,14,12),skin,[0,0,0]);part(elbow,new THREE.CapsuleGeometry(.115,.28,5,12),highlight,[0,-.18,.015]);part(elbow,new THREE.CylinderGeometry(.12,.14,.09,14),glove,[0,-.35,.03]);part(elbow,new THREE.SphereGeometry(.16,18,14),glove,[0,-.49,.12],[1,1.02,1.08]);part(elbow,new THREE.BoxGeometry(.22,.13,.22),glove,[0,-.55,.13]);arms.push(shoulder);forearms.push(elbow);
    const hip=new THREE.Group();hip.position.set(s*.18,1.28,0);root.add(hip);part(hip,new THREE.CapsuleGeometry(.132,.66,6,14),muscle,[0,-.43,0]);const knee=new THREE.Group();knee.position.set(0,-.88,.015);hip.add(knee);part(knee,new THREE.SphereGeometry(.12,16,14),skin,[0,0,.015]);part(knee,new THREE.CapsuleGeometry(.098,.62,6,14),highlight,[0,-.40,0]);part(knee,new THREE.BoxGeometry(.245,.13,.43),boot,[0,-.85,.19]);part(knee,new THREE.SphereGeometry(.102,14,10),boot,[0,-.83,.31],[1,.55,1.45]);legs.push(hip);shins.push(knee)}
   if(isRef){const stripeMat=new THREE.MeshStandardMaterial({color:0xf0f0e8,roughness:.72});for(let k=-2;k<=2;k++){const stripe=new THREE.Mesh(new THREE.BoxGeometry(.075,.62,.018),stripeMat);stripe.position.set(k*.105,2.04,.255);root.add(stripe)}const whistle=new THREE.Mesh(new THREE.SphereGeometry(.045,12,10),new THREE.MeshStandardMaterial({color:0xd8b45b,metalness:.65,roughness:.25}));whistle.position.set(.02,2.48,.26);root.add(whistle)}
-  return {root,arms,forearms,legs,shins,head,side,isRef,phase:Math.random()*6,action:'IDLE',actionTime:0,walk:0,lastX:x,lastZ:root.position.z,down:false,kickLeg:1};
+  return {root,arms,forearms,legs,shins,head,torso:torsoMesh,side,isRef,phase:Math.random()*6,action:'IDLE',actionTime:0,walk:0,lastX:x,lastZ:root.position.z,down:false,kickLeg:1};
  }
  const red=fighter(-2.15,'red'),blue=fighter(2.15,'blue'),ref=fighter(0,'ref',true);ref.root.scale.set(.88,.96,.88);ref.root.position.set(0,.41,-1.55);
  state.renderer=renderer;state.scene=scene;state.camera=camera;state.fighters={red,blue,ref};state.playerMesh=state.corner==='red'?red.root:blue.root;state.opponentMesh=state.corner==='red'?blue.root:red.root;
@@ -703,6 +723,7 @@ async function initArena(){
    const elapsed=(performance.now()-f.actionTime)/1000,duration=f.actionDuration||.62,active=elapsed<duration,progress=Math.min(1,elapsed/duration),wave=active?Math.sin(progress*Math.PI):0;
    const gait=Math.sin(f.phase),counter=Math.sin(f.phase+Math.PI);
    const idleBreath=Math.sin(t*.0024+(f.side==='red'?0:1.7));
+   if(f.torso)f.torso.scale.y=1+idleBreath*.012;
    // Gerak dasar petinju: napas, perpindahan berat badan, guard aktif, dan langkah kaki.
    f.root.position.y=.48+Math.abs(gait)*(.018+.055*f.walk)+idleBreath*.009;
    f.root.rotation.z=f.resting?(f.side==='red'?.14:-.14):Math.sin(f.phase*.5)*(.018+.045*f.walk);
