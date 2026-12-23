@@ -701,11 +701,16 @@ async function initArena(){
   for(const f of [red,blue]){if(f.down){f.root.position.y=-.15;continue}
    const moved=Math.hypot(f.root.position.x-f.lastX,f.root.position.z-f.lastZ);f.walk=Math.min(1,moved/(Math.max(dt,.001)*2.5));f.lastX=f.root.position.x;f.lastZ=f.root.position.z;f.phase+=dt*(2.2+f.walk*8);
    const elapsed=(performance.now()-f.actionTime)/1000,duration=f.actionDuration||.62,active=elapsed<duration,progress=Math.min(1,elapsed/duration),wave=active?Math.sin(progress*Math.PI):0;
-   f.root.position.y=.48+Math.abs(Math.sin(f.phase*2))*.012+f.walk*Math.abs(Math.sin(f.phase*2))*.025;
-   f.root.rotation.z=f.resting?(f.side==='red'?.14:-.14):Math.sin(f.phase)*.012*f.walk;
+   const gait=Math.sin(f.phase),counter=Math.sin(f.phase+Math.PI);
+   const idleBreath=Math.sin(t*.0024+(f.side==='red'?0:1.7));
+   // Gerak dasar petinju: napas, perpindahan berat badan, guard aktif, dan langkah kaki.
+   f.root.position.y=.48+Math.abs(gait)*(.018+.055*f.walk)+idleBreath*.009;
+   f.root.rotation.z=f.resting?(f.side==='red'?.14:-.14):Math.sin(f.phase*.5)*(.018+.045*f.walk);
+   f.root.rotation.x=Math.sin(f.phase)*.025*f.walk;
+   f.head.rotation.x=idleBreath*.025;f.head.rotation.z=Math.sin(t*.0018+(f.side==='red'?0:1))*.018;
    if(f.resting){f.arms.forEach((a,i)=>{a.rotation.x=-.18;a.rotation.z=i===0?.22:-.22});f.forearms.forEach(a=>{a.rotation.x=-.35;a.rotation.z=0});f.legs.forEach(a=>a.rotation.x=0);f.shins.forEach(a=>a.rotation.x=0);continue}
-   f.arms.forEach((arm,i)=>{arm.rotation.x=-.12+Math.sin(f.phase+i*Math.PI)*.07*f.walk;arm.rotation.z=(i===0?1:-1)*(.12+f.walk*.06)});f.forearms.forEach(el=>{el.rotation.x=-.18;el.rotation.z=0});
-   f.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(f.phase+i*Math.PI)*.52*f.walk});f.shins.forEach((knee,i)=>{knee.rotation.x=Math.max(0,Math.sin(f.phase+i*Math.PI))*-.42*f.walk});
+   f.arms.forEach((arm,i)=>{const swing=Math.sin(f.phase+i*Math.PI);arm.rotation.x=-.22+swing*(.12+.38*f.walk)+idleBreath*.035;arm.rotation.z=(i===0?1:-1)*(.2+.08*Math.sin(t*.003+i)+f.walk*.12)});f.forearms.forEach((el,i)=>{el.rotation.x=-.42+.10*Math.sin(f.phase+i*Math.PI);el.rotation.z=(i===0?1:-1)*.035});
+   f.legs.forEach((leg,i)=>{const step=Math.sin(f.phase+i*Math.PI);leg.rotation.x=step*(.035+f.walk*.78);leg.rotation.z=(i===0?1:-1)*(.018+f.walk*.035)});f.shins.forEach((knee,i)=>{const step=Math.max(0,Math.sin(f.phase+i*Math.PI));knee.rotation.x=-step*(.06+f.walk*.72)});
    if(active){if(['JAB','CROSS','UPPER'].includes(f.action)){const arm=f.action==='JAB'?0:1;f.arms[arm].rotation.x-=wave*(f.action==='UPPER'?1.8:1.55);f.arms[arm].rotation.z+=(arm===0?1:-1)*wave*.16;f.forearms[arm].rotation.x-=wave*.62;f.root.rotation.y+=(f.action==='CROSS'?.22:.07)*wave;f.root.rotation.z+=(arm===0?-.04:.04)*wave}
     else if(f.action==='HOOK'){f.arms[1].rotation.x-=wave*1.05;f.arms[1].rotation.y+=wave*1.12;f.forearms[1].rotation.x-=wave*.42;f.root.rotation.y+=wave*.28;f.root.rotation.z-=wave*.08}
     else if(f.action==='KICK'){const k=f.kickLeg||1;const chamber=Math.min(1,progress*3.4),extend=Math.max(0,Math.sin(Math.min(1,Math.max(0,(progress-.28)/.52))*Math.PI));f.root.rotation.y+=wave*.12;f.root.rotation.z+=(k===0?1:-1)*wave*.09;f.root.position.y+=wave*.2;f.legs[k].rotation.x=-wave*(1.45+extend*.82);f.legs[k].rotation.z=(k===0?1:-1)*wave*.16;f.shins[k].rotation.x=-wave*(.35+extend*1.35);f.arms.forEach((a,i)=>{a.rotation.x-=wave*(i===k?-.38:.52);a.rotation.z+=(i===0?1:-1)*wave*.16})}
@@ -723,7 +728,7 @@ async function initArena(){
   vel.x+=(targetX*speed-vel.x)*blend;vel.z+=(targetZ*speed-vel.z)*blend;
   if(p&&Math.hypot(vel.x,vel.z)>.015){p.position.x=Math.max(-4.25,Math.min(4.25,p.position.x+vel.x*dt));p.position.z=Math.max(-4,Math.min(4,p.position.z+vel.z*dt))}
  }
-  if(ref&&!state.finishing&&!state.knockdown){const rt=t*.001;ref.root.position.y=.41+Math.sin(rt*2.1)*.008;ref.root.rotation.y=Math.sin(rt*.72)*.16;ref.head.rotation.y=Math.sin(rt*1.35)*.13;ref.arms.forEach((arm,i)=>{arm.rotation.x=-.12+Math.sin(rt*1.8+i)*.045;arm.rotation.z=(i===0?1:-1)*(.06+Math.sin(rt*1.4+i)*.035)})} if(document.getElementById('fightScreen').classList.contains('active'))renderer.render(scene,camera);
+  if(ref&&!state.finishing&&!state.knockdown){const rt=t*.001,rb=Math.sin(rt*1.7);ref.root.position.y=.41+Math.sin(rt*2.1)*.012;ref.root.rotation.y=Math.sin(rt*.72)*.2;ref.root.rotation.z=Math.sin(rt*1.1)*.025;ref.head.rotation.y=Math.sin(rt*1.35)*.16;ref.head.rotation.x=Math.sin(rt*1.8)*.025;ref.arms.forEach((arm,i)=>{arm.rotation.x=-.2+Math.sin(rt*1.8+i)*.09;arm.rotation.z=(i===0?1:-1)*(.09+Math.sin(rt*1.4+i)*.06)});ref.forearms.forEach((arm,i)=>{arm.rotation.x=-.28+Math.sin(rt*1.6+i)*.06});ref.legs.forEach((leg,i)=>{leg.rotation.x=Math.sin(rt*1.2+i*Math.PI)*.035});ref.shins.forEach((leg,i)=>{leg.rotation.x=Math.max(0,Math.sin(rt*1.2+i*Math.PI))*.025})} if(document.getElementById('fightScreen').classList.contains('active'))renderer.render(scene,camera);
  }
  requestAnimationFrame(loop);
  window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
